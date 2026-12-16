@@ -10,10 +10,12 @@
 
 1. `scripts/sync-browser-extensions.sh` — کپی سورس مشترک از کروم به فایرفاکس/سافاری (به‌جز `manifest.json` و `README.md`) و هم‌تراز کردن `version` در مانیفست‌ها.
 2. `tools/pack.sh` — سه ZIP در `dist/` (در git نیست).
-3. `tools/publish-release.sh` — `gh release create` یا `gh release upload` + به‌روزرسانی تگ.
+3. `tools/publish-release.sh` — `gh release create` یا `gh release upload` + به‌روزرسانی تگ. متن release همان بخش `## {version}` از `docs/changelog/CHANGELOG.md` است (به‌علاوهٔ لینک ZIPها).
 4. `.github/workflows/release.yml` — trigger روی `push` به `main` و `workflow_dispatch`.
 
 ## خروجی در Releases
+
+متن هر release از بخش همان نسخه در `docs/changelog/CHANGELOG.md` ساخته می‌شود. با هر پوش روی `main`، release همان `v{version}` این متن را دوباره می‌نویسد. نسخهٔ جدید (بعد از bump) یک release تازه با changelog خودش می‌گیرد.
 
 - `rocket-persian-chrome.zip`
 - `rocket-persian-firefox.zip`

@@ -31,16 +31,40 @@ done
 
 NOTES_FILE="$(mktemp)"
 trap 'rm -f "$NOTES_FILE"' EXIT
-cat >"$NOTES_FILE" <<EOF
-بسته‌های نصب برای کروم، فایرفاکس و سافاری.
+python3 - "$VERSION" "$SHORT_SHA" "$NOTES_FILE" <<'PY'
+import pathlib
+import sys
 
-- **کروم / اج:** \`rocket-persian-chrome.zip\`
-- **فایرفاکس:** \`rocket-persian-firefox.zip\`
-- **سافاری:** \`rocket-persian-safari.zip\`
+version, sha, out = sys.argv[1:]
+changelog = pathlib.Path("docs/changelog/CHANGELOG.md")
+text = changelog.read_text(encoding="utf-8") if changelog.exists() else ""
+header = f"## {version}"
+lines = text.splitlines()
+start = next((i + 1 for i, line in enumerate(lines) if line.strip() == header), None)
+body = []
+if start is not None:
+    for line in lines[start:]:
+        if line.startswith("## "):
+            break
+        body.append(line)
+changes = "\n".join(body).strip()
+if not changes:
+    changes = f"_بخش `{header}` در `docs/changelog/CHANGELOG.md` پیدا نشد._"
 
-نسخه manifest: \`${VERSION}\` — commit \`${SHORT_SHA}\` روی \`main\`.
-با هر پوش روی \`main\` همین فایل‌ها و این تگ به‌روز می‌شوند.
-EOF
+notes = f"""## تغییرات {version}
+
+{changes}
+
+## نصب
+
+- **کروم / اج:** `rocket-persian-chrome.zip`
+- **فایرفاکس:** `rocket-persian-firefox.zip`
+- **سافاری:** `rocket-persian-safari.zip`
+
+نسخه manifest: `{version}` — commit `{sha}` روی `main`.
+"""
+pathlib.Path(out).write_text(notes, encoding="utf-8")
+PY
 
 export GH_TOKEN
 
