@@ -1,0 +1,31 @@
+/*
+ * Copy control in Rocket.Chat hover toolbar — one cloned native icon button.
+ */
+
+html[data-rp-message-copy='true'] .rcx-message-toolbar .rp-message-copy-btn {
+  flex: 0 0 auto;
+}
+
+html[data-rp-message-copy='true'] .rcx-message-toolbar .rp-message-copy-btn .rcx-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+html[data-rp-message-copy='true'] .rcx-message-toolbar .rp-message-copy-btn .rcx-icon::before {
+  content: none !important;
+}
+
+html[data-rp-message-copy='true'] .rcx-message-toolbar .rp-message-copy-btn .rp-copy-glyph {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+html[data-rp-message-copy='true'] .rcx-message-toolbar .rp-message-copy-btn.is-flash .rcx-icon {
+  color: var(--rcx-color-status-background-success, #2de0a5);
+}

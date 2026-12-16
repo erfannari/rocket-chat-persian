@@ -1,0 +1,498 @@
+/*
+ * Lapis Night (شب لاجورد) — dark theme for Rocket.Chat
+ * Cool ink surfaces, turquoise UI accent, saffron Jalali dates.
+ * Scoped to html[data-rp-midnight="true"]. Auto-applied by Rocket Persian.
+ *
+ * Layout / bubbles: message-bubbles.css + rtl.css (data-rp-rtl).
+ * Jalali pill styling: jalali-dates.css (data-rp-jalali).
+ */
+
+html[data-rp-midnight='true'] {
+  color-scheme: dark;
+
+  /* —— Lapis Night palette —— */
+  --mp-bg-main: #0a0f14;
+  --mp-bg-sidebar: #0e141c;
+  --mp-bg-conversations: #111a24;
+  --mp-bg-chat: #0c1218;
+  --mp-code-bg: #080d12;
+
+  --mp-surface-primary: #17202c;
+  --mp-surface-secondary: #1c2734;
+  --mp-surface-hover: #243040;
+  --mp-surface-selected: #2a3a4d;
+
+  --mp-border: #2a3d4f;
+  --mp-border-subtle: #1e2a38;
+
+  --mp-accent: #2dd4bf;
+  --mp-accent-hover: #5eead4;
+  --mp-accent-soft: rgba(45, 212, 191, 0.14);
+
+  --mp-success: #34d399;
+  --mp-warning: #fbbf24;
+  --mp-danger: #f87171;
+
+  --mp-text-primary: #eef4f8;
+  --mp-text-secondary: #93a8b8;
+  --mp-text-muted: #64788a;
+  --mp-text-disabled: #4a5c6a;
+
+  --mp-message-own: #134e4a;
+  --mp-message-own-hover: #16635e;
+  --mp-message-other: #1a2430;
+  --mp-message-other-hover: #222f3d;
+
+  /* Shared with rtl.css (bubble fills) */
+  --rp-bubble-other: var(--mp-message-other);
+  --rp-bubble-own: var(--mp-message-own);
+  --rp-bubble-other-hover: var(--mp-message-other-hover);
+  --rp-bubble-own-hover: var(--mp-message-own-hover);
+
+  --rp-jalali-date-color: #e8c96a;
+  --rp-jalali-date-bg: #121c22;
+
+  /* Fuselage / Rocket.Chat palette remapping */
+  --rcx-color-surface-light: var(--mp-surface-primary);
+  --rcx-color-surface-tint: var(--mp-surface-secondary);
+  --rcx-color-surface-room: var(--mp-bg-chat);
+  --rcx-color-surface-neutral: var(--mp-surface-secondary);
+  --rcx-color-surface-disabled: var(--mp-surface-primary);
+  --rcx-color-surface-hover: var(--mp-surface-hover);
+  --rcx-color-surface-selected: var(--mp-surface-selected);
+  --rcx-color-surface-dark: var(--mp-text-primary);
+  --rcx-color-surface-sidebar: var(--mp-bg-sidebar);
+  --rcx-color-surface-overlay: rgba(6, 14, 20, 0.68);
+
+  --rcx-color-font-pure-white: #ffffff;
+  --rcx-color-font-titles-labels: var(--mp-text-primary);
+  --rcx-color-font-default: var(--mp-text-primary);
+  --rcx-color-font-secondary-info: var(--mp-text-secondary);
+  --rcx-color-font-hint: var(--mp-text-muted);
+  --rcx-color-font-annotation: var(--mp-text-muted);
+  --rcx-color-font-disabled: var(--mp-text-disabled);
+  --rcx-color-font-info: var(--mp-accent);
+  --rcx-color-font-danger: var(--mp-danger);
+
+  --rcx-color-stroke-extra-light: var(--mp-border-subtle);
+  --rcx-color-stroke-light: var(--mp-border);
+  --rcx-color-stroke-medium: var(--mp-border);
+  --rcx-color-stroke-dark: var(--mp-border);
+
+  --rcx-color-button-background-primary-default: var(--mp-accent);
+  --rcx-color-button-background-primary-hover: var(--mp-accent-hover);
+  --rcx-color-button-background-primary-press: color-mix(in srgb, var(--mp-accent) 86%, #000);
+  --rcx-color-button-font-on-primary: #ffffff;
+
+  --rcx-color-button-background-secondary-default: var(--mp-surface-secondary);
+  --rcx-color-button-background-secondary-hover: var(--mp-surface-hover);
+  --rcx-color-button-font-on-secondary: var(--mp-text-primary);
+
+  --rcx-color-status-background-success: var(--mp-success);
+  --rcx-color-status-background-warning: var(--mp-warning);
+  --rcx-color-status-background-danger: var(--mp-danger);
+  --rcx-color-status-background-info: color-mix(in srgb, var(--mp-accent) 35%, var(--mp-surface-primary));
+
+  --rcx-surface-room: var(--mp-bg-chat);
+  --rcx-surface-sidebar: var(--mp-bg-sidebar);
+  --rcx-surface-tint: var(--mp-surface-secondary);
+  --rcx-surface-neutral: var(--mp-surface-secondary);
+  --rcx-surface-hover: var(--mp-surface-hover);
+  --rcx-surface-selected: var(--mp-surface-selected);
+  --rcx-surface-light: var(--mp-surface-primary);
+
+  --rcx-font-titles-labels: var(--mp-text-primary);
+  --rcx-font-default: var(--mp-text-primary);
+  --rcx-font-secondary-info: var(--mp-text-secondary);
+  --rcx-font-hint: var(--mp-text-muted);
+  --rcx-font-disabled: var(--mp-text-disabled);
+
+  --rcx-stroke-extra-light: var(--mp-border-subtle);
+  --rcx-stroke-light: var(--mp-border);
+
+  background-color: var(--mp-bg-main);
+  color: var(--mp-text-primary);
+}
+
+/* —— App shell —— */
+html[data-rp-midnight='true'] body,
+html[data-rp-midnight='true'] #rocket-chat,
+html[data-rp-midnight='true'] .rcx-content--main,
+html[data-rp-midnight='true'] main.rcx-main,
+html[data-rp-midnight='true'] [role='main'] {
+  background-color: var(--mp-bg-main);
+  color: var(--mp-text-primary);
+}
+
+html[data-rp-midnight='true'] #rocket-chat,
+html[data-rp-midnight='true'] #rocket-chat.menu-nav {
+  gap: 0 !important;
+  column-gap: 0 !important;
+}
+
+html[data-rp-midnight='true'] #sidebar-region,
+html[data-rp-midnight='true'] [data-qa='sidebar-region'] {
+  flex: 0 0 var(--sidebar-width, 17.5rem) !important;
+  max-width: var(--sidebar-width, 17.5rem) !important;
+  overflow: hidden !important;
+}
+
+html[data-rp-midnight='true'] #main-content,
+html[data-rp-midnight='true'] main#main-content {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+html[data-rp-midnight='true'] .rcx-sidebar,
+html[data-rp-midnight='true'] .rcx-sidebar--main,
+html[data-rp-midnight='true'] [data-qa='sidebar-region'],
+html[data-rp-midnight='true'] nav.rcx-sidebar {
+  background-color: var(--mp-bg-sidebar);
+  border-inline-end: 1px solid var(--mp-border-subtle);
+}
+
+html[data-rp-midnight='true'] .rcx-sidebar--main,
+html[data-rp-midnight='true'] nav.rcx-sidebar--main {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+html[data-rp-midnight='true'] .rcx-sidebar-item,
+html[data-rp-midnight='true'] .rcx-sidebar-item a,
+html[data-rp-midnight='true'] .rcx-sidebar .rcx-sidebar-item {
+  border-radius: 0.5rem;
+  color: var(--mp-text-secondary);
+}
+
+html[data-rp-midnight='true'] .rcx-sidebar-item:hover,
+html[data-rp-midnight='true'] .rcx-sidebar .rcx-sidebar-item:hover {
+  background-color: var(--mp-surface-hover);
+  color: var(--mp-text-primary);
+}
+
+html[data-rp-midnight='true'] .rcx-sidebar-item--selected,
+html[data-rp-midnight='true'] .rcx-sidebar-item.rcx-sidebar-item--selected,
+html[data-rp-midnight='true'] .rcx-sidebar-item[aria-current='page'] {
+  background-color: var(--mp-surface-selected);
+  color: var(--mp-text-primary);
+}
+
+html[data-rp-midnight='true'] .rcx-sidebar-item--highlighted,
+html[data-rp-midnight='true'] .rcx-sidebar-item--unread .rcx-sidebar-item__title {
+  color: var(--mp-text-primary);
+  font-weight: 600;
+}
+
+html[data-rp-midnight='true'] .rcx-sidebar-item__badge,
+html[data-rp-midnight='true'] .rcx-badge--primary {
+  background-color: var(--mp-accent);
+  color: #fff;
+}
+
+/* Conversation / rooms list panel */
+html[data-rp-midnight='true'] .main-content,
+html[data-rp-midnight='true'] .rcx-room-list,
+html[data-rp-midnight='true'] .rooms-list,
+html[data-rp-midnight='true'] [data-qa='room-list'] {
+  background-color: var(--mp-bg-conversations);
+}
+
+html[data-rp-midnight='true'] .rcx-room-list .rcx-sidebar-item,
+html[data-rp-midnight='true'] .rooms-list .rcx-room-item {
+  border-bottom: none;
+  margin-block: 0.125rem;
+  padding-inline: 0.65rem;
+}
+
+/* —— Room / chat area —— */
+html[data-rp-midnight='true'] div.messages-box,
+html[data-rp-midnight='true'] .rcx-room-body,
+html[data-rp-midnight='true'] .rcx-room-body__scroll {
+  background-color: var(--mp-bg-chat);
+}
+
+html[data-rp-midnight='true'] .rcx-room-header,
+html[data-rp-midnight='true'] header.rcx-room-header,
+html[data-rp-midnight='true'] .rcx-header,
+html[data-rp-midnight='true'] .rcx-room-header__container {
+  background-color: var(--mp-bg-conversations);
+  border-bottom: 1px solid var(--mp-border-subtle);
+  color: var(--mp-text-primary);
+}
+
+html[data-rp-midnight='true'] .rcx-room-header__title,
+html[data-rp-midnight='true'] .rcx-header__title {
+  color: var(--mp-text-primary);
+  font-weight: 600;
+}
+
+html[data-rp-midnight='true'] .rcx-room-header__subtitle,
+html[data-rp-midnight='true'] .rcx-header__subtitle {
+  color: var(--mp-text-muted);
+}
+
+/* Chat message bubbles: content/styles/message-bubbles.css */
+
+html[data-rp-midnight='true'] .messages-list .rcx-bubble:not(.rp-jalali-date),
+html[data-rp-midnight='true'] .messages-box > .rcx-box .rcx-bubble:not(.rp-jalali-date) {
+  background-color: var(--mp-surface-secondary);
+  color: var(--mp-text-secondary);
+  border: 1px solid var(--mp-border-subtle);
+}
+
+/* Date dividers with Jalali feature keep jalali-dates.css accents; base pill colors here */
+html[data-rp-midnight='true']:not([data-rp-jalali='true']) .messages-list .rcx-bubble {
+  color: var(--mp-text-secondary);
+}
+
+/* —— Composer —— */
+html[data-rp-midnight='true'] footer[aria-label='Room composer'],
+html[data-rp-midnight='true'] footer[aria-label='Thread composer'],
+html[data-rp-midnight='true'] .rcx-footer-composer {
+  background-color: var(--mp-bg-conversations);
+  border-top: 1px solid var(--mp-border-subtle);
+}
+
+html[data-rp-midnight='true'] footer[aria-label='Room composer'] .rcx-box,
+html[data-rp-midnight='true'] footer[aria-label='Thread composer'] .rcx-box,
+html[data-rp-midnight='true'] .rcx-footer-composer .rcx-box {
+  background-color: var(--mp-surface-primary);
+  border: 1px solid var(--mp-border);
+  border-radius: 0.75rem;
+}
+
+html[data-rp-midnight='true'] footer[aria-label='Room composer'] [name='msg'],
+html[data-rp-midnight='true'] footer[aria-label='Thread composer'] [name='msg'],
+html[data-rp-midnight='true'] footer[aria-label='Room composer'] [contenteditable='true'],
+html[data-rp-midnight='true'] footer[aria-label='Thread composer'] [contenteditable='true'],
+html[data-rp-midnight='true'] .rcx-editor__editor {
+  color: var(--mp-text-primary);
+  background-color: transparent;
+}
+
+html[data-rp-midnight='true'] footer[aria-label='Room composer'] [name='msg']:focus,
+html[data-rp-midnight='true'] footer[aria-label='Thread composer'] [name='msg']:focus,
+html[data-rp-midnight='true'] footer[aria-label='Room composer'] [contenteditable='true']:focus-within,
+html[data-rp-midnight='true'] footer[aria-label='Thread composer'] [contenteditable='true']:focus-within {
+  outline: none;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mp-accent) 55%, transparent);
+}
+
+html[data-rp-midnight='true'] footer[aria-label='Room composer'] .rcx-button--primary,
+html[data-rp-midnight='true'] footer[aria-label='Thread composer'] .rcx-button--primary {
+  background-color: var(--mp-accent);
+  border-radius: 0.5rem;
+}
+
+html[data-rp-midnight='true'] footer[aria-label='Room composer'] .rcx-button--primary:hover,
+html[data-rp-midnight='true'] footer[aria-label='Thread composer'] .rcx-button--primary:hover {
+  background-color: var(--mp-accent-hover);
+}
+
+/* —— Inputs & search —— */
+html[data-rp-midnight='true'] .rcx-input-box,
+html[data-rp-midnight='true'] .rcx-input,
+html[data-rp-midnight='true'] input.rcx-input-box__input,
+html[data-rp-midnight='true'] textarea.rcx-input-box__input {
+  background-color: var(--mp-surface-primary);
+  border-color: var(--mp-border);
+  color: var(--mp-text-primary);
+  border-radius: 0.5rem;
+}
+
+html[data-rp-midnight='true'] .rcx-input-box:focus-within,
+html[data-rp-midnight='true'] .rcx-input:focus-within {
+  border-color: color-mix(in srgb, var(--mp-accent) 50%, var(--mp-border));
+  box-shadow: 0 0 0 1px var(--mp-accent-soft);
+}
+
+html[data-rp-midnight='true'] .rcx-input-box__placeholder,
+html[data-rp-midnight='true'] ::placeholder {
+  color: var(--mp-text-muted);
+}
+
+/* —— Buttons —— */
+html[data-rp-midnight='true'] .rcx-button--secondary {
+  background-color: var(--mp-surface-secondary);
+  color: var(--mp-text-primary);
+  border: 1px solid var(--mp-border-subtle);
+}
+
+html[data-rp-midnight='true'] .rcx-button--secondary:hover {
+  background-color: var(--mp-surface-hover);
+}
+
+html[data-rp-midnight='true'] .rcx-button--primary {
+  background-color: var(--mp-accent);
+  color: #fff;
+}
+
+html[data-rp-midnight='true'] .rcx-button--primary:hover {
+  background-color: var(--mp-accent-hover);
+}
+
+html[data-rp-midnight='true'] .rcx-button--icon:hover {
+  background-color: var(--mp-surface-hover);
+}
+
+/* —— Menus, modals, popovers —— */
+html[data-rp-midnight='true'] .rcx-modal,
+html[data-rp-midnight='true'] .rcx-modal__content,
+html[data-rp-midnight='true'] .rcx-modal__content > .rcx-box {
+  background-color: var(--mp-surface-primary);
+  border: 1px solid var(--mp-border);
+  color: var(--mp-text-primary);
+}
+
+html[data-rp-midnight='true'] .rcx-modal__title {
+  color: var(--mp-text-primary);
+}
+
+html[data-rp-midnight='true'] .rcx-dropdown,
+html[data-rp-midnight='true'] .rcx-dropdown__item,
+html[data-rp-midnight='true'] .rcx-option,
+html[data-rp-midnight='true'] .rcx-options {
+  background-color: var(--mp-surface-primary);
+  color: var(--mp-text-primary);
+  border-color: var(--mp-border-subtle);
+}
+
+html[data-rp-midnight='true'] .rcx-dropdown__item:hover,
+html[data-rp-midnight='true'] .rcx-option:hover {
+  background-color: var(--mp-surface-hover);
+}
+
+html[data-rp-midnight='true'] .rcx-popover,
+html[data-rp-midnight='true'] .rcx-popover__content {
+  background-color: var(--mp-surface-primary);
+  border: 1px solid var(--mp-border);
+  color: var(--mp-text-primary);
+}
+
+html[data-rp-midnight='true'] .rcx-tooltip,
+html[data-rp-midnight='true'] .rcx-tooltip__content {
+  background-color: var(--mp-surface-selected);
+  color: var(--mp-text-primary);
+  border: 1px solid var(--mp-border);
+}
+
+/* Toast / banners */
+html[data-rp-midnight='true'] .rcx-toastbar,
+html[data-rp-midnight='true'] .rcx-toast-message {
+  background-color: var(--mp-surface-primary);
+  border: 1px solid var(--mp-border);
+  color: var(--mp-text-primary);
+}
+
+/* —— Attachments & threads —— */
+html[data-rp-midnight='true'] .rcx-attachment,
+html[data-rp-midnight='true'] [data-qa-type='message-attachment'] {
+  background-color: color-mix(in srgb, var(--mp-surface-secondary) 90%, transparent);
+  border: 1px solid var(--mp-border-subtle);
+  border-radius: 0.5rem;
+}
+
+html[data-rp-midnight='true'] .rcx-attachment__title,
+html[data-rp-midnight='true'] .rcx-attachment__description {
+  color: var(--mp-text-primary);
+}
+
+html[data-rp-midnight='true'] .rcx-message-metrics__item,
+html[data-rp-midnight='true'] .rcx-message-reactions .rcx-tag {
+  background-color: var(--mp-surface-secondary);
+  border-color: var(--mp-border-subtle);
+  color: var(--mp-text-secondary);
+}
+
+html[data-rp-midnight='true'] .rcx-thread-list,
+html[data-rp-midnight='true'] div.thread-list {
+  background-color: var(--mp-bg-chat);
+}
+
+/* —— Code blocks (preserve monospace, adjust surface only) —— */
+html[data-rp-midnight='true'] pre,
+html[data-rp-midnight='true'] .rcx-message-body pre {
+  background-color: var(--mp-code-bg);
+  border: 1px solid var(--mp-border-subtle);
+  color: var(--mp-text-primary);
+}
+
+html[data-rp-midnight='true'] code:not(pre code) {
+  background-color: var(--mp-surface-secondary);
+  color: var(--mp-text-primary);
+}
+
+/* —— Scrollbars —— */
+html[data-rp-midnight='true'] {
+  scrollbar-color: var(--mp-surface-hover) var(--mp-bg-main);
+}
+
+html[data-rp-midnight='true'] * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--mp-surface-hover) transparent;
+}
+
+html[data-rp-midnight='true'] *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html[data-rp-midnight='true'] *::-webkit-scrollbar-thumb {
+  background-color: var(--mp-surface-hover);
+  border-radius: 8px;
+}
+
+html[data-rp-midnight='true'] *::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+/* Persian UI font: see content/styles/persian-font.css (data-rp-font) */
+
+/* —— RTL feature: bubble color reinforcement (see also message-bubbles.css) —— */
+html[data-rp-midnight='true'][data-rp-rtl='true'] .messages-box .rcx-message > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-midnight='true'][data-rp-rtl='true'] .messages-box .rcx-message .rcx-item__content,
+html[data-rp-midnight='true'][data-rp-rtl='true'] .thread-list .rcx-message > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-midnight='true'][data-rp-rtl='true'] .thread-list .rcx-message .rcx-item__content {
+  background-color: var(--rp-bubble-other);
+  border-color: var(--mp-border-subtle);
+}
+
+html[data-rp-midnight='true'][data-rp-rtl='true'] .messages-box .rcx-message[data-own='true'] > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-midnight='true'][data-rp-rtl='true'] .messages-box .rcx-message[data-own='true'] .rcx-item__content,
+html[data-rp-midnight='true'][data-rp-rtl='true'] .thread-list .rcx-message[data-own='true'] > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-midnight='true'][data-rp-rtl='true'] .thread-list .rcx-message[data-own='true'] .rcx-item__content {
+  background-color: var(--rp-bubble-own);
+  border-color: color-mix(in srgb, var(--rp-bubble-own) 88%, var(--mp-border));
+}
+
+html[data-rp-midnight='true'][data-rp-rtl='true'] .rcx-message:hover > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-midnight='true'][data-rp-rtl='true'] .rcx-message:hover .rcx-item__content {
+  background-color: var(--rp-bubble-other-hover);
+}
+
+html[data-rp-midnight='true'][data-rp-rtl='true'] .rcx-message[data-own='true']:hover > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-midnight='true'][data-rp-rtl='true'] .rcx-message[data-own='true']:hover .rcx-item__content {
+  background-color: var(--rp-bubble-own-hover);
+}
+
+/* —— Administrative / settings surfaces (still dark when opened) —— */
+html[data-rp-midnight='true'] .rcx-vertical-tab,
+html[data-rp-midnight='true'] .rcx-vertical-tab--selected {
+  color: var(--mp-text-secondary);
+}
+
+html[data-rp-midnight='true'] .rcx-vertical-tab--selected {
+  background-color: var(--mp-surface-selected);
+  color: var(--mp-text-primary);
+}
+
+html[data-rp-midnight='true'] .rcx-table,
+html[data-rp-midnight='true'] .rcx-table__cell {
+  border-color: var(--mp-border-subtle);
+  color: var(--mp-text-primary);
+}
+
+html[data-rp-midnight='true'] .rcx-table-row:hover {
+  background-color: var(--mp-surface-hover);
+}

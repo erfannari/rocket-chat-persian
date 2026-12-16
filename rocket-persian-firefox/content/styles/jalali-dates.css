@@ -1,0 +1,211 @@
+/* Jalali date dividers — style Rocket.Chat's existing bubble only (no extra boxes) */
+
+@font-face {
+  font-family: 'RocketPersian IranSans';
+  src:
+    url('../../assets/fonts/IRANSansWeb.woff2') format('woff2'),
+    url('../../assets/fonts/IRANSansWeb.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200D, U+06F0-06F9;
+}
+
+@font-face {
+  font-family: 'RocketPersian IranSans';
+  src:
+    url('../../assets/fonts/IRANSansWeb_Bold.woff2') format('woff2'),
+    url('../../assets/fonts/IRANSansWeb_Bold.woff') format('woff');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200D, U+06F0-06F9;
+}
+
+/* Row wrapper: no full-width bar behind the pill */
+html[data-rp-jalali='true'] .messages-list > [role='listitem'][data-time],
+html[data-rp-jalali='true'] .thread-list > [role='listitem'][data-time] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-rp-jalali='true'] .messages-list > [role='listitem'][data-time] > *,
+html[data-rp-jalali='true'] .thread-list > [role='listitem'][data-time] > * {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Fuselage MessageDivider: full-width hairline + centered date pill (no room plate) */
+html[data-rp-jalali='true'] [data-time] .rcx-message-divider {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding-inline: 1.25rem !important;
+  margin-block: 0.65rem !important;
+}
+
+html[data-rp-jalali='true'] [data-time] .rcx-message-divider::before {
+  content: '';
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 1px;
+  background-color: var(--rp-jalali-divider-line, rgba(160, 167, 181, 0.38));
+  pointer-events: none;
+  z-index: 0;
+}
+
+html[data-rp-jalali='true'] [data-time] .rcx-message-divider__wrapper {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  background-color: transparent !important;
+  background: transparent !important;
+  padding: 0 0.65rem !important;
+  margin: 0 !important;
+  order: unset !important;
+}
+
+/* Native side segments — hidden; single line comes from ::before */
+html[data-rp-jalali='true'] [data-time] .rcx-message-divider__bar {
+  display: none !important;
+}
+
+html[data-rp-jalali='true'] [data-time] .rcx-message-divider__bar::after {
+  display: none !important;
+  content: none !important;
+}
+
+/*
+ * Hide date pills until Jalali text is applied (avoids Gregorian flash while scrolling).
+ */
+html[data-rp-jalali='true'] .messages-list .rcx-bubble:not(.rp-jalali-date),
+html[data-rp-jalali='true'] .thread-list .rcx-bubble:not(.rp-jalali-date),
+html[data-rp-jalali='true'] .main-content-flex .rcx-bubble:not(.rp-jalali-date),
+html[data-rp-jalali='true'] [data-time] .rcx-bubble:not(.rp-jalali-date) {
+  visibility: hidden !important;
+  pointer-events: none;
+}
+
+html[data-rp-jalali='true'] .rcx-bubble.rp-jalali-date {
+  visibility: visible !important;
+  pointer-events: auto;
+}
+
+/* Existing rcx-bubble pill (in-list + floating scroll) */
+html[data-rp-jalali='true'] .messages-list .rcx-bubble.rp-jalali-date,
+html[data-rp-jalali='true'] .thread-list .rcx-bubble.rp-jalali-date,
+html[data-rp-jalali='true'] .messages-box .rcx-bubble.rp-jalali-date,
+html[data-rp-jalali='true'] .main-content-flex .rcx-bubble.rp-jalali-date,
+html[data-rp-jalali='true'] .rcx-room-body .rcx-bubble.rp-jalali-date,
+html[data-rp-jalali='true'] [data-time] .rcx-bubble.rp-jalali-date {
+  box-sizing: border-box;
+  font-family: 'RocketPersian IranSans', Vazirmatn, Tahoma, 'Segoe UI', sans-serif;
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  font-feature-settings: 'kern' 1;
+  text-rendering: optimizeLegibility;
+  direction: rtl;
+  unicode-bidi: plaintext;
+  color: var(--rp-jalali-date-color, #b4b5ff);
+  background-color: var(--rp-jalali-date-bg, #1a1e28) !important;
+  border: 1px solid
+    color-mix(in srgb, var(--rp-jalali-date-color, #8b8cf8) 32%, transparent) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  outline: none !important;
+  overflow: visible !important;
+  width: auto !important;
+  max-width: fit-content !important;
+  flex: 0 0 auto !important;
+  margin-inline: auto;
+  padding: 0.4rem 1rem 0.45rem !important;
+  min-height: unset !important;
+  height: auto !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Fuselage adds rcx-box--full (100% width) — shrink to label */
+html[data-rp-jalali='true'] .rcx-bubble.rp-jalali-date.rcx-box--full {
+  width: auto !important;
+  max-width: max-content !important;
+}
+
+html[data-rp-jalali='true'] .rcx-bubble--small.rp-jalali-date {
+  min-height: unset !important;
+  height: auto !important;
+}
+
+html[data-rp-jalali='true'] .rcx-bubble.rp-jalali-date .rcx-bubble__item,
+html[data-rp-jalali='true'] .rcx-bubble.rp-jalali-date .rcx-bubble__item--secondary,
+html[data-rp-jalali='true'] .rcx-bubble.rp-jalali-date .rcx-bubble__item--primary,
+html[data-rp-jalali='true'] .rcx-bubble.rp-jalali-date .rcx-bubble__content,
+html[data-rp-jalali='true'] .rcx-bubble.rp-jalali-date > span {
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: inherit !important;
+  overflow: visible !important;
+  white-space: nowrap;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  width: auto !important;
+  max-width: none !important;
+}
+
+html[data-rp-rtl='true'][data-rp-jalali='true'] .messages-list > [role='listitem'][data-time],
+html[data-rp-rtl='true'][data-rp-jalali='true']
+  .messages-list
+  > [role='listitem']:not(.rcx-message):not(.rcx-message-system) {
+  justify-content: center !important;
+}
+
+/* Timestamps converted to Jalali (no bubble wrapper) */
+html[data-rp-jalali='true'] .rp-jalali-date:not(.rcx-bubble) {
+  font-family: 'RocketPersian IranSans', Vazirmatn, Tahoma, 'Segoe UI', sans-serif;
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--rp-jalali-date-color, #b4b5ff);
+  direction: rtl;
+  unicode-bidi: plaintext;
+}
+
+/* Lapis Night + Jalali */
+html[data-rp-midnight='true'][data-rp-jalali='true'] {
+  --rp-jalali-date-color: #e8c96a;
+  --rp-jalali-date-bg: #121c22;
+  --rp-jalali-divider-line: color-mix(in srgb, var(--mp-border, #2a3d4f) 75%, var(--rp-jalali-date-color) 12%);
+}
+
+/* Telegram-style theme: date pills follow the active palette (not Lapis dark defaults) */
+html[data-xt-theme][data-rp-jalali='true'] {
+  --rp-jalali-date-color: var(--xt-chip-text, #5d6b78);
+  --rp-jalali-date-bg: var(--xt-chip, rgba(255, 255, 255, 0.92));
+  --rp-jalali-divider-line: color-mix(in srgb, var(--xt-muted, #8a97a3) 40%, transparent);
+}
+
+html[data-xt-theme][data-rp-jalali='true'] .rcx-bubble.rp-jalali-date {
+  color: var(--rp-jalali-date-color) !important;
+  background-color: var(--rp-jalali-date-bg) !important;
+  border: 1px solid color-mix(in srgb, var(--xt-muted, #8a97a3) 30%, transparent) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06) !important;
+}
+
+html[data-xt-theme][data-rp-jalali='true'] .rp-jalali-date:not(.rcx-bubble) {
+  color: var(--rp-jalali-date-color) !important;
+}

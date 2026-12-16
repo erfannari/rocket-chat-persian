@@ -1,0 +1,45 @@
+/*
+ * Always-on footer clock — injected by footer-clock.js.
+ * Lives inside Rocket.Chat's own sidebar footer (after the branding line), so it
+ * inherits the sidebar surface in both the Lapis Night and telegram-style themes.
+ *
+ * NOTE: The theme's "clean" mode hides `.rcx-sidebar-footer__content`
+ * (display:none !important) — the clock block therefore restores itself with a
+ * more specific rule below, so the clock never disappears with the branding.
+ */
+
+[data-rp-footer-segment] {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 4px;
+  padding: 6px 0 2px;
+  border-top: 1px solid var(--xt-border, color-mix(in srgb, currentColor 14%, transparent));
+  direction: rtl;
+  text-align: right;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--xt-muted, inherit);
+}
+
+/* Theme clean mode hides the whole content block — keep our segment visible. */
+html[data-xt-theme][data-xt-clean='on'] [data-rp-footer-segment] {
+  display: flex !important;
+}
+
+#rp-footer-welcome {
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--xt-name, inherit);
+}
+
+#rp-footer-clock {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  opacity: 1;
+  white-space: nowrap;
+  color: var(--xt-muted, inherit);
+}

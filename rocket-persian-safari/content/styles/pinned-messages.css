@@ -1,0 +1,142 @@
+/* Pinned-message rows: same layout as a normal incoming bubble (not the join chip). */
+
+html[data-rp-pin-layout='true'] [data-rp-pin-row-hidden='1'] {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+
+html[data-rp-pin-layout='true'] [data-rp-pin-caption-hidden='1'] {
+  display: none !important;
+}
+
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author),
+html[data-xt-bubbles='on'] .rcx-message-system:has(blockquote),
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 0 8px !important;
+  padding: 1px 14px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  text-align: start !important;
+}
+
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author) .rcx-message-system__block,
+html[data-xt-bubbles='on'] .rcx-message-system:has(blockquote) .rcx-message-system__block,
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] .rcx-message-system__block {
+  display: block !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font-size: inherit !important;
+}
+
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author) > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-bubbles='on'] .rcx-message-system:has(blockquote) > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] .rp-pin-bubble-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 0 1 auto !important;
+  box-sizing: border-box !important;
+  width: fit-content !important;
+  min-width: 84px !important;
+  max-width: min(66%, 700px) !important;
+  margin: 0 !important;
+  padding: 6px 10px 8px !important;
+  background-color: var(--xt-bubble-in) !important;
+  color: var(--xt-text) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  border-bottom-left-radius: 6px !important;
+  box-shadow: var(--xt-shadow, 0 1px 2px rgba(0, 0, 0, 0.14)) !important;
+  overflow: hidden !important;
+}
+
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'][data-own='true'] > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'][data-own='true'] .rp-pin-bubble-shell {
+  background-color: var(--xt-bubble-own) !important;
+  color: var(--xt-text-own) !important;
+  border-bottom-left-radius: 12px !important;
+  border-bottom-right-radius: 6px !important;
+}
+
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author) > .rcx-message-container--left,
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] > .rcx-message-container--left {
+  display: none !important;
+}
+
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author) .rcx-attachment,
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author) blockquote,
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author) .rcx-attachment__details,
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author) .rcx-attachment__content,
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author) .rcx-attachment__inner,
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author) .rcx-message-block,
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] .rcx-attachment,
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] blockquote,
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] .rcx-attachment__details,
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] .rcx-attachment__content,
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] .rcx-attachment__inner,
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] .rcx-message-block {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-inline-start: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+}
+
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author) a,
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] a,
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author) *,
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] * {
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  white-space: normal !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author) .rcx-attachment__author,
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] .rcx-attachment__author {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 0 0 4px !important;
+  white-space: nowrap !important;
+}
+
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author) .rcx-attachment__author *,
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] .rcx-attachment__author * {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+html[data-xt-bubbles='on'] .rcx-message-system:has(.rcx-attachment__author) .rcx-attachment__author-name,
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] .rcx-attachment__author-name,
+html[data-xt-bubbles='on'] [data-rp-pin-unpack='1'] .rcx-attachment__author a {
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  color: var(--xt-name) !important;
+}

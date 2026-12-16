@@ -1,0 +1,296 @@
+/*
+ * RTL chat layout for Rocket.Chat — activated when <html data-rp-rtl="true">.
+ *
+ * Classic bubble column rules apply only without the xt telegram theme (that theme
+ * paints its own bubbles). Composer RTL, bidi, and dividers work together with both.
+ */
+
+/* —— Classic bubbles (Lapis / midnight only; not when data-xt-theme is set) —— */
+
+html[data-rp-rtl='true']:not([data-xt-theme]) ul.messages-list,
+html[data-rp-rtl='true']:not([data-xt-theme]) [role='list'].messages-list,
+html[data-rp-rtl='true']:not([data-xt-theme]) div.thread-list ul.thread {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  direction: ltr;
+}
+
+/* —— User messages: width & alignment —— */
+html[data-rp-rtl='true']:not([data-xt-theme]) .messages-box .rcx-message,
+html[data-rp-rtl='true']:not([data-xt-theme]) .thread-list .rcx-message {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  width: fit-content;
+  max-width: min(78%, 40rem);
+  align-self: flex-start;
+  margin-block: 0.15rem;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .messages-box .rcx-message[data-own='true'],
+html[data-rp-rtl='true']:not([data-xt-theme]) .thread-list .rcx-message[data-own='true'] {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+
+/* Grouped messages: each bubble stays visually distinct */
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message.rcx-message--sequential,
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message[data-sequential='true'] {
+  margin-block-start: 0.18rem;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message.rcx-message--sequential .rcx-message-container--left,
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message[data-sequential='true'] .rcx-message-container--left {
+  width: var(--rcx-size-x36, 2.25rem);
+  min-width: var(--rcx-size-x36, 2.25rem);
+}
+
+/* —— Bubbles (MessageContainer develop + legacy item__content) —— */
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message .rcx-item__content {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  width: auto !important;
+  padding: 0.5rem 0.8rem 0.55rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--rcx-stroke-extra-light, transparent);
+  background-color: var(
+    --rp-bubble-other,
+    var(--rcx-surface-tint, var(--rcx-surface-room))
+  );
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message[data-own='true'] > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message[data-own='true'] .rcx-item__content {
+  background-color: var(
+    --rp-bubble-own,
+    color-mix(
+      in srgb,
+      var(--rcx-status-background-success, #2de0a5) 20%,
+      var(--rcx-surface-tint, var(--rcx-surface-room))
+    )
+  );
+  border-color: color-mix(
+    in srgb,
+    var(--rcx-status-background-success, #2de0a5) 30%,
+    var(--rcx-stroke-extra-light, transparent)
+  );
+}
+
+/* Header / meta inside bubble */
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message > .rcx-message-container:not(.rcx-message-container--left) .rcx-message-header,
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message .rcx-item__content .rcx-message-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin-block-end: 0.15rem;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message[data-own='true'] > .rcx-message-container:not(.rcx-message-container--left) .rcx-message-header,
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message[data-own='true'] .rcx-item__content .rcx-message-header {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message-body {
+  unicode-bidi: plaintext;
+  text-align: start;
+  padding-block: 0 !important;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message[data-own='true'] .rcx-message-body {
+  text-align: start;
+}
+
+/* Avatar column */
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message .rcx-message-container--left,
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message .rcx-item__media {
+  flex-shrink: 0;
+  margin-inline: 0.35rem;
+  align-self: flex-end;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message[data-own='true'] .rcx-message-container--left {
+  margin-inline-start: 0.35rem;
+  margin-inline-end: 0;
+}
+
+/* Attachments, reactions, threads inside bubble */
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message .rcx-attachment,
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message [data-qa-type='message-attachment'],
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message .rcx-message-reactions,
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message .rcx-message-metrics {
+  max-width: 100%;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message .rcx-attachment img,
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message .rcx-attachment video {
+  border-radius: 0.5rem;
+}
+
+/* Toolbar: keep overlay behavior; don't flip row */
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message > .rcx-message-actions,
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message [class*='message-toolbar'] {
+  align-self: center;
+}
+
+/* —— Centered non-chat rows —— */
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message-system,
+html[data-rp-rtl='true']:not([data-xt-theme]) li.rcx-message-system {
+  align-self: center !important;
+  width: auto !important;
+  max-width: 92% !important;
+  flex-direction: row !important;
+  margin-inline: auto !important;
+  background: transparent !important;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message-system .rcx-item__content,
+html[data-rp-rtl='true']:not([data-xt-theme]) li.rcx-message-system .rcx-item__content {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0.25rem 0.5rem;
+  text-align: center;
+}
+
+/* Date dividers stay centered (not right-aligned like chat bubbles) */
+html[data-rp-rtl='true']:not([data-xt-theme]) .messages-list > [role='listitem'][data-time],
+html[data-rp-rtl='true']:not([data-xt-theme]) .messages-list > [role='listitem']:not(.rcx-message):not(.rcx-message-system),
+html[data-rp-rtl='true']:not([data-xt-theme]) [data-qa-type='message-divider'],
+html[data-rp-rtl='true']:not([data-xt-theme]) [class*='message-divider'] {
+  align-self: stretch !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  direction: ltr !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .messages-list > [role='listitem'][data-time] > *,
+html[data-rp-rtl='true']:not([data-xt-theme]) .messages-list > [role='listitem']:not(.rcx-message):not(.rcx-message-system) > * {
+  width: 100%;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  direction: ltr !important;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .messages-list > [role='listitem'][data-time] .rcx-bubble,
+html[data-rp-rtl='true']:not([data-xt-theme]) .messages-list > [role='listitem']:not(.rcx-message) .rcx-bubble,
+html[data-rp-rtl='true']:not([data-xt-theme]) .thread-list > [role='listitem']:not(.rcx-message) .rcx-bubble {
+  margin-inline: auto !important;
+  width: auto !important;
+  max-width: fit-content !important;
+  flex: 0 0 auto !important;
+  align-self: center !important;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) [class*='date-scroll'],
+html[data-rp-rtl='true']:not([data-xt-theme]) [data-qa-type='message-list-date'] {
+  direction: rtl;
+  text-align: center;
+}
+
+/* Bidi on message text when telegram theme + RTL are both on */
+html[data-rp-rtl='true'][data-xt-theme] .rcx-message-body {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* —— Composer (Persian input) —— */
+html[data-rp-rtl='true'] footer[aria-label='Room composer'],
+html[data-rp-rtl='true'] footer[aria-label='Thread composer'] {
+  direction: rtl;
+}
+
+html[data-rp-rtl='true'] footer[aria-label='Room composer'] [name='msg'],
+html[data-rp-rtl='true'] footer[aria-label='Thread composer'] [name='msg'],
+html[data-rp-rtl='true'] footer[aria-label='Room composer'] textarea,
+html[data-rp-rtl='true'] footer[aria-label='Thread composer'] textarea,
+html[data-rp-rtl='true'] footer[aria-label='Room composer'] .js-input-message,
+html[data-rp-rtl='true'] footer[aria-label='Thread composer'] .js-input-message,
+html[data-rp-rtl='true'] footer[aria-label='Room composer'] [contenteditable='true'],
+html[data-rp-rtl='true'] footer[aria-label='Thread composer'] [contenteditable='true'],
+html[data-rp-rtl='true'] footer[aria-label='Room composer'] [role='textbox'],
+html[data-rp-rtl='true'] footer[aria-label='Thread composer'] [role='textbox'],
+html[data-rp-rtl='true'] footer[aria-label='Room composer'] .rcx-editor__editor,
+html[data-rp-rtl='true'] footer[aria-label='Thread composer'] .rcx-editor__editor {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: plaintext;
+}
+
+html[data-rp-rtl='true'] footer[aria-label='Room composer'] textarea::placeholder,
+html[data-rp-rtl='true'] footer[aria-label='Thread composer'] textarea::placeholder,
+html[data-rp-rtl='true'] footer[aria-label='Room composer'] .js-input-message::placeholder,
+html[data-rp-rtl='true'] footer[aria-label='Thread composer'] .js-input-message::placeholder {
+  text-align: right;
+  direction: rtl;
+}
+
+/* Composer toolbar: separator line + larger send (with or without xt theme) */
+html[data-rp-rtl='true'] .rc-message-box div:has(> [aria-label*='toolbox']) {
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  margin-top: 4px;
+  padding-top: 5px !important;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .rc-message-box button[title='Send'],
+html[data-rp-rtl='true']:not([data-xt-theme]) .rc-message-box button[aria-label='Send'],
+html[data-rp-rtl='true']:not([data-xt-theme]) .rc-message-box button[aria-label*='ارسال'] {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .rc-message-box button[title='Send'] .rcx-icon,
+html[data-rp-rtl='true']:not([data-xt-theme]) .rc-message-box button[aria-label='Send'] .rcx-icon,
+html[data-rp-rtl='true']:not([data-xt-theme]) .rc-message-box button[aria-label*='ارسال'] .rcx-icon {
+  font-size: 22px !important;
+  width: 22px !important;
+  height: 22px !important;
+}
+
+/* Code, URLs, monospace — preserve LTR (not the room composer) */
+html[data-rp-rtl='true'] pre,
+html[data-rp-rtl='true'] code,
+html[data-rp-rtl='true'] kbd,
+html[data-rp-rtl='true'] samp,
+html[data-rp-rtl='true'] .rcx-message-body code,
+html[data-rp-rtl='true'] .rcx-message-body pre {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+
+html[data-rp-rtl='true'] a[href^='http'],
+html[data-rp-rtl='true'] a[href^='mailto:'] {
+  unicode-bidi: isolate;
+}
+
+/* Pending / editing: don't break layout */
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message.rcx-message--pending {
+  opacity: 0.85;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message.rcx-message--editing {
+  max-width: 95%;
+  align-self: stretch;
+}
+
+html[data-rp-rtl='true']:not([data-xt-theme]) .rcx-message.rcx-message--editing .rcx-item__content {
+  width: 100%;
+}

@@ -1,0 +1,66 @@
+{
+  "manifest_version": 3,
+  "name": "راکت‌چت فارسی",
+  "description": "Rocket.Chat in Persian (Jalali dates, RTL, Vazirmatn) plus the Rocket theme — no server changes.",
+  "version": "2.0.84",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "rocket-chat-persian@local",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Rocket Chat — Persian",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "48": "assets/icons/icon-48.png"
+    }
+  },
+  "background": {
+    "scripts": [
+      "background/background.js"
+    ]
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "*://*/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "content/*.js",
+        "content/**/*.js",
+        "content/xt-theme/css/*",
+        "shared/*.js",
+        "content/styles/midnight-messenger.css",
+        "content/styles/message-bubbles.css",
+        "content/styles/rtl.css",
+        "content/styles/jalali-dates.css",
+        "content/styles/persian-font.css",
+        "content/styles/unread-messages-bar.css",
+        "content/styles/own-message-avatar.css",
+        "assets/fonts/*",
+        "content/styles/footer-clock.css",
+        "content/styles/message-copy.css"
+      ],
+      "matches": [
+        "*://*/*"
+      ]
+    }
+  ]
+}

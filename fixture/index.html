@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rocket.Chat theme fixture</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23999'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="vars.css" />
+  <link rel="stylesheet" href="fuselage.css" />
+  <link rel="stylesheet" href="../rocket-persian-chrome/content/xt-theme/css/fonts.css" />
+  <link rel="stylesheet" href="../rocket-persian-chrome/content/xt-theme/css/theme.css" />
+  <style>
+    /* fixture shell only — mimics the app frame so the theme CSS has a stage */
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    #rocket-chat { display: flex; height: 100vh; width: 100%; font-family: var(--body-font-family); }
+    #sidebar-region { flex: 0 0 auto; }
+    #main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+    .main-content-flex { flex: 1 1 auto; min-height: 0; display: flex; }
+    .messages-container { flex: 1 1 auto; min-height: 0; display: flex; }
+    .messages-container-wrapper { flex: 1 1 auto; min-height: 0; display: flex; width: 100%; }
+    .messages-container-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; width: 100%; }
+    .messages-box { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+    .messages-box > .wrapper { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100%; }
+    .messages-list { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 8px; }
+    .rcx-sidebar--main { display: flex; flex-direction: column; height: 100%; }
+    .rcx-sidebar-scroll { flex: 1 1 auto; overflow-y: auto; padding: 4px 0; }
+    .grow { flex: 1 1 auto; }
+    .rcx-message:hover .rcx-message-toolbar__wrapper { opacity: 1; }
+    .rcx-message-toolbar__wrapper { opacity: 0; transition: opacity .15s; }
+    .rcx-room-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hdr-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hdr-actions { display: flex; align-items: center; gap: 2px; }
+    /* RC 9 composer markup: a bordered frame with a toolbar band inside */
+    .composer-frame {
+      border: 1px solid var(--rcx-color-stroke-light);
+      border-radius: 4px;
+      background-color: var(--rcx-color-surface-light);
+      overflow: hidden;
+    }
+    .composer-frame textarea {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 16px 12px;
+      background: transparent;
+      border: 0;
+      outline: none;
+      color: inherit;
+      font: inherit;
+      resize: none;
+    }
+    .composer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px;
+      background-color: var(--rcx-color-surface-neutral);
+    }
+    .composer-toolbar__actions { display: flex; align-items: center; gap: 2px; }
+    .composer-toolbar__submit { display: flex; align-items: center; gap: 6px; }
+    .composer-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px 4px;
+      font-size: 12px;
+      color: var(--rcx-color-font-secondary-info);
+    }
+    .composer-hint[hidden] { display: none; }
+    [hidden] { display: none !important; }
+    .rc-message-box__textarea { width: 100%; resize: none; border: 0; outline: none; background: transparent; }
+    .sb-search { margin: 10px 12px 6px; }
+    .sb-search input { width: 100%; border: 0; border-radius: 999px; padding: 7px 12px; background: rgba(128,128,128,.16); color: inherit; outline: none; }
+    .grp-head { display: flex; align-items: center; gap: 6px; padding: 10px 16px 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+    .avatar-img { border-radius: 50%; object-fit: cover; background: #444; }
+    .fix-img { max-width: 100%; border-radius: 12px; display: block; }
+    .rcx-sidebar-footer__brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: inherit;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="rocket-chat" class="menu-nav">
+    <div id="sidebar-region" class="rcx-sidebar">
+      <nav class="rcx-sidebar rcx-sidebar--main sidebar-region-item rcx-sidebar--medium" aria-label="Sidebar">
+        <div class="sb-search"><input type="search" placeholder="Search" /></div>
+        <div class="rcx-item-divider rcx-sidebar--divider" role="separator"></div>
+        <div class="rcx-sidebar-scroll" id="sidebar-list"></div>
+        <footer class="rcx-sidebar-footer">
+          <div class="rcx-sidebar-footer__content">
+            <a class="rcx-sidebar-footer__brand" href="https://rocket.chat" target="_blank" rel="noreferrer">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor" opacity="0.85"/><path d="M4.5 8.2c0-1.9 1.7-3.4 3.6-3.4 1.2 0 2.3.5 2.9 1.3" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><circle cx="6.2" cy="8.1" r=".8" fill="#fff"/><circle cx="8.4" cy="8.1" r=".8" fill="#fff"/><circle cx="10.6" cy="8.1" r=".8" fill="#fff"/></svg>
+              rocket.chat
+            </a>
+          </div>
+        </footer>
+      </nav>
+    </div>
+    <main id="main-content">
+      <div data-qa-rc-room="fixture" style="display:flex;flex-direction:column;flex:1 1 auto;min-height:0">
+        <header class="rcx-room-header">
+          <div class="hdr-left">
+            <button class="rcx-button rcx-button--small-square rcx-button--square rcx-button--icon" title="Favorite"><i class="rcx-icon rcx-icon--name-star" aria-hidden="true"></i></button>
+            <figure class="rcx-avatar rcx-avatar--x36"><img class="rcx-avatar__element rcx-avatar__element--x36 avatar-img" alt="" data-room-avatar /></figure>
+            <h1>general-lab</h1>
+          </div>
+          <div class="hdr-actions rcx-button-group rcx-button-group--align-start" role="toolbar">
+            <button class="rcx-button rcx-button--small-square rcx-button--square rcx-button--icon" title="Video call"><i class="rcx-icon rcx-icon--name-video"></i></button>
+            <button class="rcx-button rcx-button--small-square rcx-button--square rcx-button--icon" title="Room information"><i class="rcx-icon rcx-icon--name-info-circled"></i></button>
+            <button class="rcx-button rcx-button--small-square rcx-button--square rcx-button--icon" title="Threads"><i class="rcx-icon rcx-icon--name-thread"></i></button>
+            <button class="rcx-button rcx-button--small-square rcx-button--square rcx-button--icon" title="Search messages"><i class="rcx-icon rcx-icon--name-magnifier"></i></button>
+            <button class="rcx-button rcx-button--small-square rcx-button--square rcx-button--icon" title="Members"><i class="rcx-icon rcx-icon--name-members"></i></button>
+          </div>
+        </header>
+        <section class="messages-container flex-tab-main-content" role="presentation">
+          <div class="messages-container-wrapper">
+            <div class="messages-container-main">
+              <div class="messages-box">
+                <div class="wrapper">
+                  <div class="messages-list" id="messages"></div>
+                </div>
+              </div>
+              <div class="composer-wrap">
+                <div class="composer-hint" hidden></div>
+                <footer class="rc-message-box">
+                  <div class="composer-frame">
+                    <textarea class="rc-message-box__textarea js-input-message" rows="1" placeholder="Message #general-lab"></textarea>
+                    <div class="composer-toolbar">
+                      <div class="composer-toolbar__actions" role="toolbar" aria-label="Message composer toolbox primary actions">
+                        <button class="rcx-button rcx-button--small-square rcx-button--square rcx-button--icon" title="Emoji"><i class="rcx-icon rcx-icon--name-emoji"></i></button>
+                        <hr class="rcx-divider rcx-divider--vertical rcx-divider--small" />
+                        <button class="rcx-button rcx-button--small-square rcx-button--square rcx-button--icon" title="Bold"><i class="rcx-icon rcx-icon--name-bold"></i></button>
+                        <button class="rcx-button rcx-button--small-square rcx-button--square rcx-button--icon" title="Italic"><i class="rcx-icon rcx-icon--name-italic"></i></button>
+                        <button class="rcx-button rcx-button--small-square rcx-button--square rcx-button--icon" title="Multi-line code"><i class="rcx-icon rcx-icon--name-multiline"></i></button>
+                        <button class="rcx-button rcx-button--small-square rcx-button--square rcx-button--icon" title="Upload file"><i class="rcx-icon rcx-icon--name-upload"></i></button>
+                      </div>
+                      <div class="composer-toolbar__submit">
+                        <button class="rcx-button rcx-button--small rcx-button--secondary" data-edit-cancel hidden>Cancel</button>
+                        <button class="rcx-button rcx-button--small-square rcx-button--square rcx-button--icon rcx-button--primary" title="Send"><i class="rcx-icon rcx-icon--name-send"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                </footer>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /* ---------- fixture data ---------- */
+    const AV = (name, bg) => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" fill="${bg}"/><text x="36" y="46" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#ffffff" text-anchor="middle">${name}</text></svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    };
+
+    const ROOM_AVATAR = AV('#', '#2563eb');
+    document.querySelectorAll('img[data-room-avatar]').forEach(i => i.src = ROOM_AVATAR);
+
+    const people = {
+      sara: { name: 'sara', avatar: AV('S', '#e0679a') },
+      reza: { name: 'reza', avatar: AV('R', '#2f9e79') },
+      marjan: { name: 'marjan', avatar: AV('M', '#7c5cff') },
+      nima: { name: 'nima', avatar: AV('N', '#f59e0b') },
+    };
+
+    const messages = [
+      { sys: 'Start of conversation' },
+      { div: 'December 14th, 2026' },
+      { u: 'sara', time: '2:09 PM', text: 'سلام بچه‌ها 👋 جلسهٔ فردا ساعت ۱۰ صبح برگزار می‌شه. لطفاً همه حاضر باشن.' },
+      { u: 'reza', time: '2:09 PM', text: 'من هستم ✅ لینک جلسه رو اینجا می‌ذاری؟' },
+      { u: 'sara', time: '2:10 PM', text: 'آره، لینکش رو تو کانال داخلی می‌ذارم.' },
+      { u: 'nima', time: '2:10 PM', text: 'این اسکریپت رو دیشب نوشتم، نظرتون چیه؟', code: 'const retry = async (fn, n = 3) => {\n  for (let i = 0; i < n; i++) {\n    try { return await fn(); } catch (e) { if (i === n - 1) throw e; }\n  }\n};', reactions: [['👍', 1], ['🚀', 1]] },
+      { u: 'marjan', time: '2:11 PM', text: 'به‌نظرم برای گزارش ماهانه باید یه خلاصهٔ کوتاه هم بسازیم که مدیرعامل راحت بخونه. آمار فروش سه ماه گذشته نشون می‌ده که رشد ۱۸ درصدی داشتیم، ولی هزینهٔ پشتیبانی هم به‌شدت بالا رفته و باید برای اون یه فکری بکنیم.' },
+      { u: 'marjan', time: '2:11 PM', text: 'من تا آخر هفته یه اسلاید آماده می‌کنم و توی جلسه ارائه می‌دم.' },
+      { u: 'nima', time: '2:11 PM', text: 'عالیه 👌' },
+      { u: 'reza', time: '2:12 PM', text: 'Deploy is green on dev-v1.2.0 — I will tag it after the smoke test.' },
+      { u: 'nima', time: '2:12 PM', text: 'فقط یه نکته: لطفاً عددها رو با گزارش مالی چک کن.' },
+      { u: 'reza', time: '2:12 PM', text: 'یه سؤال: نسخهٔ بعدی کی ریلیز می‌شه؟' },
+      { div: 'unread messages', unread: true },
+      { u: 'sara', time: '2:14 PM', text: 'پنج‌شنبه، اگه تست‌ها سبز باشن.' },
+      { u: 'sara', time: '2:14 PM', text: 'این هم داشبورد جدید صورتحساب‌هاست 👇', image: true },
+      { u: 'sara', time: '2:15 PM', text: 'خوشگل شده نه؟ 😍' },
+      { u: 'nima', time: '2:16 PM', text: 'خیلی خوب شده! فقط رنگ دکمه‌ها رو یه کم تیره‌تر کنیم بهتره.' },
+    ];
+
+    const img = `data:image/svg+xml;utf8,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#16233a"/><g stroke="#1f3557" stroke-width="1">${Array.from({length: 12}, (_, i) => `<line x1="${i * 56}" y1="0" x2="${i * 56}" y2="360"/>`).join('')}</g><rect x="48" y="70" width="544" height="220" rx="12" fill="none" stroke="#5ea9ff" stroke-width="3"/><text x="80" y="130" fill="#e8f2ff" font-family="system-ui" font-size="26">BILLING DASHBOARD</text><text x="80" y="175" fill="#7fe3b6" font-family="system-ui" font-size="20">MRR +18%</text><text x="80" y="210" fill="#ffb1b1" font-family="system-ui" font-size="20">CHURN -2.1%</text></svg>`)}`;
+
+    function el(tag, cls, html) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (html != null) n.innerHTML = html;
+      return n;
+    }
+
+    const list = document.getElementById('messages');
+    let prev = null;
+
+    messages.forEach((m) => {
+      if (m.div) {
+        const d = el('div', 'rcx-message-divider' + (m.unread ? ' rcx-message-divider--unread' : ''));
+        d.innerHTML = `<div class="rcx-message-divider__bar"></div><div class="rcx-message-divider__wrapper${m.unread ? ' rcx-message-divider__wrapper--unread' : ''}">${m.div}</div><div class="rcx-message-divider__bar"></div>`;
+        list.append(d);
+        prev = null;
+        return;
+      }
+      if (m.sys) {
+        const s = el('div', 'rcx-message-system');
+        s.innerHTML = `<div class="rcx-message-system__block"><div class="rcx-message-system__body">${m.sys}</div></div>`;
+        list.append(s);
+        return;
+      }
+
+      const own = m.u === 'nima';
+      const seq = prev === m.u;
+      prev = m.u;
+      const p = people[m.u];
+
+      const row = el('div', 'rcx-message');
+      row.setAttribute('role', 'listitem');
+      row.setAttribute('tabindex', '0');
+      row.setAttribute('aria-roledescription', 'message');
+      row.dataset.id = 'm' + Math.random().toString(36).slice(2, 10);
+      row.dataset.mid = row.dataset.id;
+      row.dataset.unread = 'false';
+      row.dataset.sequential = String(seq);
+      row.dataset.own = String(own);
+
+      const left = el('div', 'rcx-box rcx-box--full rcx-message-container rcx-message-container--left');
+      if (!seq) {
+        left.innerHTML = `<figure class="rcx-box rcx-box--full rcx-avatar rcx-avatar--x36"><img class="rcx-avatar__element rcx-avatar__element--x36 avatar-img" alt="Avatar" src="${p.avatar}" /></figure>`;
+      }
+
+      const cont = el('div', 'rcx-box rcx-box--full rcx-message-container');
+
+      if (!seq) {
+        const header = el('div', 'rcx-box rcx-box--full rcx-message-header');
+        const wrap = el('div', 'rcx-box rcx-box--full rcx-message-header__wrapper');
+        wrap.append(el('span', 'rcx-box rcx-box--full rcx-message-header__name-container', `<span class="rcx-box rcx-box--full rcx-message-header__name" data-username="${p.name}">${p.name}</span>`));
+        const t = el('span', 'rcx-box rcx-box--full rcx-message-header__time', m.time);
+        wrap.append(t);
+        wrap.append(el('div', 'rcx-message-status-indicator'));
+        header.append(wrap);
+        cont.append(header);
+      } else {
+        const header = el('div', 'rcx-box rcx-box--full rcx-message-header');
+        const wrap = el('div', 'rcx-box rcx-box--full rcx-message-header__wrapper');
+        wrap.append(el('span', 'rcx-box rcx-box--full rcx-message-header__time', m.time));
+        wrap.append(el('div', 'rcx-message-status-indicator'));
+        header.append(wrap);
+        cont.append(header);
+      }
+
+      const body = el('div', 'rcx-box rcx-box--full rcx-message-body');
+      body.setAttribute('role', 'document');
+      body.setAttribute('dir', 'auto');
+      body.append(el('div', '', m.text));
+      if (m.image) {
+        body.append(el('div', 'rcx-attachment', `<img class="fix-img" src="${img}" alt="billing" />`));
+      }
+      cont.append(body);
+
+      if (m.code) {
+        const pre = el('pre', '', '');
+        pre.setAttribute('data-code-block-wrapper', 'true');
+        pre.innerHTML = `<code class="code-colors language-js hljs">${m.code.replace(/</g, '&lt;')}</code>`;
+        cont.append(pre);
+      }
+
+      if (m.reactions) {
+        const block = el('div', 'rcx-box rcx-box--full rcx-message-block');
+        const rc = el('div', 'rcx-message-reactions__container');
+        m.reactions.forEach(([emoji, count]) => {
+          const r = el('div', 'rcx-message-reactions__reaction');
+          r.innerHTML = `<span class="rcx-message-reactions__emoji emoji">${emoji}</span><div class="rcx-message-reactions__counter">${count}</div>`;
+          rc.append(r);
+        });
+        rc.append(el('div', 'rcx-message-reactions__reaction rcx-message-reactions__reaction--action', '<i class="rcx-icon rcx-icon--name-emoji-plus"></i>'));
+        block.append(rc);
+        cont.append(block);
+      }
+
+      const tb = el('div', 'rcx-box rcx-box--full rcx-message-toolbar__wrapper');
+      const tbInner = el('div', 'rcx-message-toolbar');
+      ['emoji', 'quote', 'thread', 'kebab'].forEach((n) => {
+        tbInner.append(el('button', 'rcx-box rcx-box--full rcx-button--small-square rcx-button--square rcx-button--icon rcx-button', `<i class="rcx-box rcx-box--full rcx-icon--name-${n} rcx-icon"></i>`));
+      });
+      tb.append(tbInner);
+      cont.append(tb);
+
+      row.append(left, cont);
+      list.append(row);
+    });
+
+    /* ---------- sidebar ---------- */
+    const side = document.getElementById('sidebar-list');
+    const rows = [
+      { head: 'Channels' },
+      { name: 'general-lab', badge: null, active: true },
+      { name: 'general', badge: '1' },
+      { head: 'Direct messages' },
+      { name: 'otto-admin, sara', dm: true },
+      { name: 'reza', dm: true, badge: '3' },
+    ];
+    rows.forEach((r) => {
+      if (r.head) {
+        side.append(el('div', 'grp-head', `<span>${r.head}</span>`));
+        return;
+      }
+      const item = el('div', 'rcx-box rcx-box--full rcx-item rcx-item--inset-md rcx-sidebar-item rcx-sidebar-item--level-1' + (r.active ? ' rcx-item--selected rcx-sidebar-item--selected' : ''));
+      item.dataset.unread = r.badge ? 'true' : 'false';
+      item.innerHTML = `
+        <div class="rcx-item__media rcx-sidebar-item__avatar">
+          <figure class="rcx-box rcx-box--full rcx-avatar rcx-avatar--x28">
+            <img class="rcx-avatar__element rcx-avatar__element--x28 avatar-img" src="${r.dm ? AV(r.name[0].toUpperCase(), '#4f7cff') : ROOM_AVATAR}" alt="" />
+          </figure>
+        </div>
+        <div class="rcx-item__content rcx-sidebar-item__col">
+          <div class="rcx-item__row rcx-sidebar-item__row">
+            ${r.dm ? '' : '<div class="rcx-item__icon rcx-sidebar-item__icon"><i class="rcx-box rcx-icon rcx-icon--name-hash"></i></div>'}
+            <div class="rcx-item__title rcx-sidebar-item__title"><a class="rcx-item__link rcx-sidebar-item__link" href="#">${r.name}</a></div>
+            ${r.badge ? `<div class="rcx-badge rcx-badge--danger">${r.badge}</div>` : ''}
+          </div>
+        </div>`;
+      side.append(item);
+    });
+
+    /* ---------- settings from the query string ---------- */
+    const q = new URLSearchParams(location.search);
+    const settings = JSON.parse(localStorage.getItem('xt-settings') || '{}');
+    ['theme', 'wall', 'density', 'bubbles', 'accent', 'clean'].forEach((k) => {
+      if (q.has(k)) settings[k] = k === 'bubbles' || k === 'clean' ? q.get(k) === '1' : q.get(k);
+    });
+    localStorage.setItem('xt-settings', JSON.stringify(settings));
+
+    /* ?editing=1 reproduces RC's edit-message state */
+    if (q.get('editing') === '1') {
+      const hint = document.querySelector('.composer-hint');
+      hint.hidden = false;
+      hint.innerHTML = '<span>Editing message</span><span>esc to cancel · enter to save</span>';
+      document.querySelector('[data-edit-cancel]').hidden = false;
+      const ta = document.querySelector('.rc-message-box textarea');
+      ta.value = 'سلام';
+      ta.setAttribute('dir', 'auto');
+    }
+  </script>
+  <script src="../rocket-persian-chrome/content/xt-theme/js/theme.js"></script>
+  <script type="module">
+    /* ?footerclock=1 loads the merged build's always-on footer clock feature
+       (chrome.runtime stubbed so the module's getURL works in a plain page). */
+    if (new URLSearchParams(location.search).get('footerclock') === '1') {
+      window.chrome = window.chrome || {};
+      window.chrome.runtime = window.chrome.runtime || {};
+      window.chrome.runtime.getURL = (p) => '/rocket-persian-chrome/' + p.replace(/^\//, '');
+      const { enableFooterClock, resolveCurrentUsername } = await import(
+        '/rocket-persian-chrome/content/features/footer-clock.js'
+      );
+      document.body.dataset.footerUsername = resolveCurrentUsername();
+      enableFooterClock();
+    }
+  </script>
+  <script>
+    /* Test probe: force-fetch the bundled faces and report how many matched.
+       document.fonts.load() resolves with the faces it actually managed to load,
+       so an empty array means the file was blocked or missing. */
+    Promise.allSettled([
+      document.fonts.load('400 13.5px "Inter Var"', 'Hello'),
+      document.fonts.load('400 13.5px "Vazirmatn Var"', 'سلام'),
+    ]).then(([en, fa]) => {
+      const n = (r) => (r.status === 'fulfilled' ? r.value.length : 0);
+      document.body.dataset.fonts = `inter=${n(en) ? 1 : 0};vazirmatn=${n(fa) ? 1 : 0}`;
+    });
+  </script>
+</body>
+</html>

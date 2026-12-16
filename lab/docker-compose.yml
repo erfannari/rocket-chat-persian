@@ -1,0 +1,41 @@
+services:
+  mongo:
+    image: mongo:8
+    container_name: rchat-lab-mongo
+    command: mongod --replSet rs0 --oplogSize 128 --bind_ip_all --quiet
+    ports:
+      - "27019:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ping:1}).ok' | grep 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  rocketchat:
+    image: rocketchat/rocket.chat:9.0.0
+    container_name: rchat-lab-app
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGO_URL: mongodb://mongo:27017/rocketchat?replicaSet=rs0
+      MONGO_OPLOG_URL: mongodb://mongo:27017/local?replicaSet=rs0
+      ROOT_URL: http://localhost:3300
+      PORT: "3000"
+      DEPLOY_METHOD: docker
+      ADMIN_USERNAME: otto-admin
+      ADMIN_PASS: lab-pass-otto-9
+      ADMIN_EMAIL: otto-admin@lab.local
+      OVERWRITE_SETTING_Show_Setup_Wizard: completed
+      REG_TOKEN_EXPIRATION_DAYS: "1"
+      ACCOUNTS_IFRAME_ALLOWED_ORIGINS: ""
+    ports:
+      - "3300:3000"
+    volumes:
+      - rc-uploads:/app/uploads
+
+volumes:
+  mongo-data:
+  rc-uploads:

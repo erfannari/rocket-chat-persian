@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>راکت‌چت فارسی</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">
+        <img class="logo" src="../assets/icons/icon-48.png" width="36" height="36" alt="" />
+        <div class="header-text">
+          <h1 class="title">راکت‌چت فارسی</h1>
+          <p id="status-text" class="status">در حال بررسی…</p>
+        </div>
+      </div>
+      <span id="status-dot" class="status-dot" aria-hidden="true"></span>
+    </header>
+
+    <section id="inactive-panel" class="panel panel--warn hidden">
+      <p id="inactive-message">این افزونه روی این صفحه فعال نیست.</p>
+      <button id="btn-enable-origin" type="button" class="btn hidden">فعال‌سازی برای این سایت</button>
+    </section>
+
+    <main id="features" class="features scroll">
+      <section class="group group--master">
+        <article class="feature feature--master">
+          <div class="feature-copy">
+            <h2 class="group-title group-title--inline">فعال‌سازی افزونه</h2>
+            <p class="feature-desc">خاموش = بدون تغییر روی چت.</p>
+          </div>
+          <label class="switch">
+            <input id="toggle-extension" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </article>
+      </section>
+
+      <div id="feature-toggles" class="feature-toggles">
+      <section class="group">
+        <h2 class="group-title">زبان و تقویم</h2>
+
+        <article class="feature">
+          <div class="feature-copy">
+            <h3 class="feature-title">فونت وزیرمتن</h3>
+            <p class="feature-desc">فونت فارسی برای متن و رابط.</p>
+          </div>
+          <label class="switch">
+            <input id="toggle-font" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </article>
+
+        <article class="feature">
+          <div class="feature-copy">
+            <h3 class="feature-title">تاریخ شمسی</h3>
+            <p class="feature-desc">تاریخ پیام‌ها شمسی.</p>
+          </div>
+          <label class="switch">
+            <input id="toggle-jalali" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </article>
+
+        <article class="feature">
+          <div class="feature-copy">
+            <h3 class="feature-title">چیدمان راست‌چین</h3>
+            <p class="feature-desc">ورودی RTL و جهت خودکار پیام‌ها.</p>
+          </div>
+          <label class="switch">
+            <input id="toggle-rtl" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </article>
+      </section>
+
+      <section class="group theme-panel" id="theme-panel">
+        <div class="group-head">
+          <div>
+            <h2 class="group-title">تم راکت</h2>
+            <p class="group-desc">حباب، رنگ و پس‌زمینه</p>
+          </div>
+          <label class="switch" title="فعال یا غیرفعال کردن تم">
+            <input id="theme-enabled" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div id="theme-body" class="theme-body">
+          <div class="subsection">
+            <h3 class="subsection-title">پالت رنگ</h3>
+            <div class="theme-grid" id="theme-themes"></div>
+          </div>
+
+          <div class="subsection">
+            <h3 class="subsection-title">رنگ تأکید</h3>
+            <div class="accent-row" id="theme-accents"></div>
+            <div class="accent-custom">
+              <label for="theme-accent">رنگ دلخواه</label>
+              <input type="color" id="theme-accent" value="#3390ec" />
+              <button type="button" class="btn-ghost" id="theme-accent-reset">پیش‌فرض تم</button>
+            </div>
+          </div>
+
+          <div class="subsection">
+            <h3 class="subsection-title">چیدمان</h3>
+            <div class="theme-row">
+              <span class="theme-label">حباب پیام</span>
+              <label class="switch switch--compact">
+                <input type="checkbox" id="theme-bubbles" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="theme-row theme-row--stack">
+              <span class="theme-label">پس‌زمینه</span>
+              <div class="seg" id="theme-wall">
+                <button type="button" data-v="none">ساده</button>
+                <button type="button" data-v="dots">نقطه‌ای</button>
+                <button type="button" data-v="gradient">درخشش</button>
+                <button type="button" data-v="bubbles">شکل</button>
+              </div>
+            </div>
+            <div class="theme-row theme-row--stack">
+              <span class="theme-label">فشردگی</span>
+              <div class="seg" id="theme-density">
+                <button type="button" data-v="cozy">راحت</button>
+                <button type="button" data-v="compact">فشرده</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="subsection">
+            <h3 class="subsection-title">اندازه‌ها</h3>
+            <div class="range-row">
+              <label for="theme-radius">گوشه حباب <output id="theme-radius-out"></output></label>
+              <input type="range" id="theme-radius" min="4" max="22" step="1" />
+            </div>
+            <div class="range-row">
+              <label for="theme-fontSize">متن پیام <output id="theme-fontSize-out"></output></label>
+              <input type="range" id="theme-fontSize" min="12" max="40" step="0.5" />
+            </div>
+            <div class="range-row">
+              <label for="theme-avatar">اندازه آواتار <output id="theme-avatar-out"></output></label>
+              <input type="range" id="theme-avatar" min="24" max="44" step="2" />
+            </div>
+            <div class="theme-row">
+              <span class="theme-label">آواتار گرد (دایره‌ای)</span>
+              <label class="switch switch--compact">
+                <input type="checkbox" id="theme-roundAvatars" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="range-row">
+              <label for="theme-sidebarWidth">عرض سایدبار <output id="theme-sidebarWidth-out"></output></label>
+              <input type="range" id="theme-sidebarWidth" min="240" max="420" step="10" />
+            </div>
+          </div>
+
+          <div class="subsection">
+            <p class="theme-hint">بلافاصله اعمال می‌شود؛ در صورت نیاز صفحه را رفرش کنید.</p>
+            <button type="button" class="btn-ghost btn-ghost--block" id="theme-reset">بازنشانی تنظیمات تم</button>
+          </div>
+        </div>
+      </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span id="version">نسخه</span>
+      <span id="footer-status">—</span>
+    </footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

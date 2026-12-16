@@ -1,0 +1,17 @@
+# Graphify knowledge graph (local / agent tooling — regenerate with graphify update)
+graphify-out/
+
+# Build / verification artefacts
+.capture/
+
+# Local-only manifests (e.g. private host allowlists) — never commit brand-specific URLs
+**/manifest.hosts.local.json
+
+# Release archives (built by tools/pack.sh, published via GitHub Releases)
+dist/
+/rocket-persian-chrome.zip
+/rocket-persian-firefox.zip
+/rocket-persian-safari.zip
+
+# OS noise
+.DS_Store

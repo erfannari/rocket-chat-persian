@@ -1,0 +1,36 @@
+/*
+ * Unread messages divider — Fuselage: .rcx-message-divider--unread
+ * Persian label via unread-messages-bar.js; keep default danger/red tokens.
+ */
+
+html[data-rp-midnight='true'] .messages-list > [role='listitem']:has(.rcx-message-divider--unread),
+html[data-rp-midnight='true'] .thread-list > [role='listitem']:has(.rcx-message-divider--unread) {
+  margin-block-end: 1.15rem !important;
+  padding-block-end: 0.25rem;
+}
+
+html[data-rp-midnight='true'] .rcx-message-divider--unread.rp-unread-messages-bar,
+html[data-rp-midnight='true'] [data-rp-unread-bar='true'].rcx-message-divider {
+  margin-block: 0.65rem 1.35rem !important;
+  padding-block-end: 0.15rem;
+}
+
+html[data-rp-midnight='true'] .rcx-message-divider--unread .rcx-message-divider__wrapper--unread {
+  color: var(--rcx-message-divider-color-unread, var(--rcx-color-font-danger, #d40c26)) !important;
+  background-color: var(--mp-bg-chat, #0c1218) !important;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+html[data-rp-midnight='true'] .rcx-message-divider--unread .rcx-message-divider__bar:after {
+  background: var(
+    --rcx-message-divider-background-color-unread,
+    var(--rcx-color-stroke-error, #ec0d2a)
+  ) !important;
+}
+
+html[data-rp-midnight='true'] .messages-list .rcx-message-divider--unread + .rcx-message,
+html[data-rp-midnight='true'] .messages-list .rcx-message-divider--unread + [role='listitem'] .rcx-message,
+html[data-rp-midnight='true'] .thread-list .rcx-message-divider--unread + .rcx-message {
+  margin-block-start: 0.35rem;
+}

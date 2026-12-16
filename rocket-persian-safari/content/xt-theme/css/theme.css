@@ -1,0 +1,2627 @@
+/* ============================================================================
+   Rocket theme for Rocket.Chat
+   Part of the "rchat-telegram-ui" extension.  Pure CSS, no runtime deps.
+   Section A: design tokens & themes
+   Section B: bridge Rocket.Chat (fuselage) theme variables
+   Section C: app shell, sidebar, room header, composer
+   Section D: message bubbles
+   Section E: attachments, code, quotes, reactions, dividers
+   Section F: menus, modals, popovers, tooltips
+   Section G: scrollbars & polish
+   Section H: density + responsive
+   ========================================================================= */
+
+/* ------------------------------ A. tokens -------------------------------- */
+html[data-xt-theme] {
+  --xt-radius: 12px;
+  --xt-radius-sm: calc(var(--xt-radius) - 6px);
+  --xt-font-size: 13.5px;
+  --xt-sidebar-w: 272px;
+  --xt-avatar: 32px;
+
+  /* accent (overridable from the popup) */
+  --xt-accent: #3390ec;
+  --xt-accent-ink: #ffffff;
+
+  /* surfaces */
+  --xt-app-bg: #e6ebee;
+  --xt-sidebar: #ffffff;
+  --xt-header: #ffffff;
+  --xt-composer: #ffffff;
+  --xt-border: rgba(16, 24, 40, 0.08);
+  --xt-hover: rgba(16, 24, 40, 0.05);
+  --xt-active: rgba(16, 24, 40, 0.09);
+  --xt-shadow: 0 1px 2px rgba(16, 24, 40, 0.14);
+
+  /* bubbles */
+  --xt-bubble-in: #ffffff;
+  --xt-bubble-own: #effdde;
+  --xt-text: #0f1720;
+  --xt-text-own: #0f1720;
+  --xt-text-strong: #0f1720;
+  --xt-muted: #7b8794;
+  --xt-time: #9aa7b2;
+  --xt-time-own: #62a83d;
+  --xt-name: #3a8bd6;
+
+  /* misc */
+  --xt-chip: rgba(16, 24, 40, 0.08);
+  --xt-chip-text: #56626e;
+  --xt-code-bg: #f1f4f7;
+  --xt-code-text: #2a3440;
+  --xt-wall: #e6ebee;
+  --xt-wall-image: none;
+  --xt-wall-size: auto;
+  --xt-wall-repeat: repeat;
+  --xt-wall-pos: 0 0;
+  --xt-dot: rgba(16, 24, 40, 0.22);
+  --xt-unread: #e53935;
+  --xt-unread-ink: #ffffff;
+
+  /* Typography: Inter for Latin, Vazirmatn for Persian/Arabic (both bundled).
+     Inter ships no Arabic glyphs, so Persian text falls through to Vazirmatn
+     per glyph — no language detection needed. */
+  --xt-font-ui: "Inter Var", "Vazirmatn Var", -apple-system, BlinkMacSystemFont,
+    "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --xt-font-mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", "Cascadia Mono",
+    Menlo, Consolas, monospace;
+}
+
+/* ---- Telegram Day (light, Telegram-green outgoing bubbles) --------------- */
+html[data-xt-theme="telegram-day"] {
+  --xt-app-bg: #e6ebee;
+  --xt-wall: #e6ebee;
+  --xt-sidebar: #ffffff;
+  --xt-header: #ffffff;
+  --xt-composer: #ffffff;
+  --xt-bubble-in: #ffffff;
+  --xt-bubble-own: #effdde;
+  --xt-text: #0f1720;
+  --xt-text-own: #0f1720;
+  --xt-text-strong: #0b1319;
+  --xt-muted: #8a97a3;
+  --xt-time: #7c8a96;
+  --xt-time-own: #4f9130;
+  --xt-name: #3a8bd6;
+  --xt-accent: #3390ec;
+  --xt-border: rgba(16, 24, 40, 0.08);
+  --xt-hover: rgba(16, 24, 40, 0.045);
+  --xt-active: rgba(51, 144, 236, 0.1);
+  --xt-chip: rgba(255, 255, 255, 0.96);
+  --xt-chip-text: #4a5562;
+  --xt-accent-ink: #ffffff;
+  --xt-code-bg: #f1f4f7;
+  --xt-code-text: #2a3440;
+  --rcx-color-surface-overlay: rgba(15, 23, 32, 0.45);
+  --rcx-color-shadow-elevation-1: rgba(16, 24, 40, 0.12);
+}
+
+/* ---- Telegram Night ----------------------------------------------------- */
+html[data-xt-theme="telegram-night"] {
+  --xt-app-bg: #0e1621;
+  --xt-wall: #0e1621;
+  --xt-sidebar: #17212b;
+  --xt-header: #17212b;
+  --xt-composer: #17212b;
+  --xt-bubble-in: #182533;
+  --xt-bubble-own: #2b5278;
+  --xt-text: #f4f7fb;
+  --xt-text-own: #ffffff;
+  --xt-text-strong: #ffffff;
+  --xt-muted: #7f91a4;
+  --xt-time: #8296a8;
+  --xt-time-own: #b6d2ea;
+  --xt-name: #6ab3f3;
+  --xt-accent: #5288c1;
+  --xt-accent-ink: #ffffff;
+  --xt-border: rgba(255, 255, 255, 0.07);
+  --xt-hover: rgba(255, 255, 255, 0.05);
+  --xt-active: rgba(82, 136, 193, 0.28);
+  --xt-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --xt-chip: rgba(23, 33, 43, 0.92);
+  --xt-chip-text: #9db1c5;
+  --xt-code-bg: #0f1a25;
+  --xt-code-text: #d7e3ef;
+  --xt-dot: rgba(255, 255, 255, 0.18);
+}
+
+/* ---- Midnight (near-black + violet) ------------------------------------- */
+html[data-xt-theme="midnight"] {
+  --xt-app-bg: #08090d;
+  --xt-wall: #08090d;
+  --xt-sidebar: #0e1015;
+  --xt-header: #0e1015;
+  --xt-composer: #12141b;
+  --xt-bubble-in: #171a22;
+  --xt-bubble-own: #3b2d63;
+  --xt-text: #eef0f7;
+  --xt-text-own: #ffffff;
+  --xt-text-strong: #ffffff;
+  --xt-muted: #7c8296;
+  --xt-time: #6f7488;
+  --xt-time-own: #c5b6ef;
+  --xt-name: #a78bfa;
+  --xt-accent: #8b5cf6;
+  --xt-accent-ink: #ffffff;
+  --xt-border: rgba(255, 255, 255, 0.06);
+  --xt-hover: rgba(255, 255, 255, 0.05);
+  --xt-active: rgba(139, 92, 246, 0.26);
+  --xt-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --xt-chip: rgba(14, 16, 21, 0.92);
+  --xt-chip-text: #9aa0b5;
+  --xt-code-bg: #0c0e13;
+  --xt-code-text: #dcdff0;
+  --xt-dot: rgba(255, 255, 255, 0.16);
+}
+
+/* ---- Ocean (deep teal) -------------------------------------------------- */
+html[data-xt-theme="ocean"] {
+  --xt-app-bg: #06161a;
+  --xt-wall: #06161a;
+  --xt-sidebar: #0a2126;
+  --xt-header: #0a2126;
+  --xt-composer: #0d2a30;
+  --xt-bubble-in: #103038;
+  --xt-bubble-own: #12666a;
+  --xt-text: #eafcfb;
+  --xt-text-own: #ffffff;
+  --xt-text-strong: #ffffff;
+  --xt-muted: #7ba7a9;
+  --xt-time: #6f9b9d;
+  --xt-time-own: #b9eeee;
+  --xt-name: #4fd1c5;
+  --xt-accent: #16a3a8;
+  --xt-accent-ink: #ffffff;
+  --xt-border: rgba(255, 255, 255, 0.07);
+  --xt-hover: rgba(255, 255, 255, 0.05);
+  --xt-active: rgba(22, 163, 168, 0.26);
+  --xt-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --xt-chip: rgba(10, 33, 38, 0.92);
+  --xt-chip-text: #93bcbd;
+  --xt-code-bg: #072026;
+  --xt-code-text: #d6f2f1;
+  --xt-dot: rgba(255, 255, 255, 0.18);
+}
+
+/* ---- Sand (warm light) -------------------------------------------------- */
+html[data-xt-theme="sand"] {
+  --xt-app-bg: #f2ece2;
+  --xt-wall: #f2ece2;
+  --xt-sidebar: #fbf7f1;
+  --xt-header: #fbf7f1;
+  --xt-composer: #fbf7f1;
+  --xt-bubble-in: #ffffff;
+  --xt-bubble-own: #ffe8bf;
+  --xt-text: #2b2118;
+  --xt-text-own: #2b2118;
+  --xt-text-strong: #1d1610;
+  --xt-muted: #9c8b78;
+  --xt-time: #8a7761;
+  --xt-time-own: #96691f;
+  --xt-name: #b4702a;
+  --xt-accent: #d98324;
+  --xt-accent-ink: #ffffff;
+  --xt-border: rgba(90, 60, 20, 0.1);
+  --xt-hover: rgba(90, 60, 20, 0.05);
+  --xt-active: rgba(217, 131, 36, 0.16);
+  --xt-chip: rgba(255, 255, 255, 0.85);
+  --xt-chip-text: #7a6a58;
+  --xt-code-bg: #f3ece1;
+  --xt-code-text: #3a2d20;
+  --xt-dot: rgba(90, 60, 20, 0.2);
+  --rcx-color-surface-overlay: rgba(45, 33, 16, 0.4);
+  --rcx-color-shadow-elevation-1: rgba(90, 60, 20, 0.1);
+}
+
+/* ---- Pearl (cool light, indigo accents) ------------------------------- */
+html[data-xt-theme="pearl"] {
+  --xt-app-bg: #eceff5;
+  --xt-wall: #eceff5;
+  --xt-sidebar: #f7f8fc;
+  --xt-header: #f7f8fc;
+  --xt-composer: #f7f8fc;
+  --xt-bubble-in: #ffffff;
+  --xt-bubble-own: #e7eefc;
+  --xt-text: #1c2433;
+  --xt-text-own: #1c2433;
+  --xt-text-strong: #121826;
+  --xt-muted: #7a8498;
+  --xt-time: #8b94a8;
+  --xt-time-own: #4f5fd6;
+  --xt-name: #5b6fd6;
+  --xt-accent: #6574e8;
+  --xt-accent-ink: #ffffff;
+  --xt-border: rgba(28, 36, 51, 0.09);
+  --xt-hover: rgba(28, 36, 51, 0.045);
+  --xt-active: rgba(101, 116, 232, 0.12);
+  --xt-chip: rgba(255, 255, 255, 0.94);
+  --xt-chip-text: #5c6578;
+  --xt-code-bg: #e8ecf4;
+  --xt-code-text: #2a3142;
+  --xt-dot: rgba(28, 36, 51, 0.2);
+  --xt-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+  --rcx-color-surface-overlay: rgba(20, 28, 45, 0.42);
+  --rcx-color-shadow-elevation-1: rgba(28, 36, 51, 0.1);
+}
+
+/* wallpapers — readable on the chat canvas, not just a tint */
+html[data-xt-wall="dots"] {
+  --xt-wall-image:
+    radial-gradient(circle, color-mix(in srgb, var(--xt-accent) 42%, var(--xt-dot)) 1.7px, transparent 1.85px),
+    radial-gradient(circle, var(--xt-dot) 1.7px, transparent 1.85px);
+  --xt-wall-size: 21px 36.37px, 21px 36.37px;
+  --xt-wall-pos: 0 0, 10.5px 18.18px;
+  --xt-wall-repeat: repeat;
+}
+html[data-xt-wall="gradient"] {
+  --xt-wall-image:
+    radial-gradient(ellipse 78% 52% at 6% -8%, color-mix(in srgb, var(--xt-accent) 48%, transparent), transparent 58%),
+    radial-gradient(ellipse 60% 46% at 98% 4%, color-mix(in srgb, var(--xt-accent) 32%, transparent), transparent 55%),
+    radial-gradient(ellipse 54% 44% at 78% 112%, color-mix(in srgb, var(--xt-accent) 28%, transparent), transparent 58%),
+    radial-gradient(ellipse 42% 36% at 22% 90%, color-mix(in srgb, var(--xt-accent) 18%, transparent), transparent 64%);
+  --xt-wall-size: auto;
+  --xt-wall-pos: center;
+  --xt-wall-repeat: no-repeat;
+}
+html[data-xt-wall="bubbles"] {
+  /* a few small circles on a large tile — sparse, no lattice */
+  --xt-wall-image:
+    radial-gradient(circle at 24% 30%, color-mix(in srgb, var(--xt-accent) 34%, transparent) 0 10px, transparent 11px),
+    radial-gradient(circle at 72% 22%, transparent 12px, color-mix(in srgb, var(--xt-accent) 40%, transparent) 13px, color-mix(in srgb, var(--xt-accent) 40%, transparent) 15px, transparent 16px),
+    radial-gradient(circle at 78% 68%, color-mix(in srgb, var(--xt-accent) 28%, transparent) 0 14px, transparent 15px),
+    radial-gradient(circle at 20% 74%, transparent 8px, color-mix(in srgb, var(--xt-accent) 36%, transparent) 9px, color-mix(in srgb, var(--xt-accent) 36%, transparent) 10.5px, transparent 11.5px),
+    radial-gradient(circle at 48% 52%, color-mix(in srgb, var(--xt-accent) 24%, transparent) 0 7px, transparent 8px);
+  --xt-wall-size: 760px 680px;
+  --xt-wall-pos: 0 0;
+  --xt-wall-repeat: repeat;
+}
+
+/* --------------------- B. fuselage variable bridge ----------------------- */
+html[data-xt-theme] {
+  /* navbar uses surface-tint; chat canvas uses surface-room; header is painted in CSS */
+  --rcx-color-surface-tint: var(--xt-header);
+  --rcx-color-surface-room: var(--xt-wall);
+  --rcx-color-surface-sidebar: var(--xt-sidebar);
+  --rcx-color-surface-light: color-mix(in srgb, var(--xt-text) 7%, var(--xt-sidebar));
+  --rcx-color-surface-neutral: color-mix(in srgb, var(--xt-sidebar) 82%, var(--xt-text) 18%);
+  --rcx-sidebar-color-surface-default: var(--xt-sidebar);
+  --rcx-item-group-header-color-surface: var(--xt-sidebar);
+  --rcx-input-colors-background-color: color-mix(in srgb, var(--xt-text) 6%, var(--xt-header));
+  --rcx-input-colors-border-color: var(--xt-border);
+  --rcx-color-surface-hover: var(--xt-hover);
+  --rcx-color-surface-selected: var(--xt-active);
+  --rcx-color-surface-disabled: color-mix(in srgb, var(--xt-sidebar) 92%, transparent);
+  --rcx-color-surface-overlay: rgba(0, 0, 0, 0.55);
+  --rcx-color-surface-featured: var(--xt-accent);
+  --rcx-color-surface-featured-hover: color-mix(in srgb, var(--xt-accent) 85%, #000);
+
+  --rcx-color-font-default: var(--xt-text);
+  --rcx-color-font-titles-labels: var(--xt-text-strong);
+  --rcx-color-font-annotation: var(--xt-muted);
+  --rcx-color-font-hint: var(--xt-muted);
+  --rcx-color-font-secondary-info: var(--xt-muted);
+  --rcx-color-font-info: var(--xt-name);
+  --rcx-color-font-pure-black: var(--xt-text-strong);
+  --rcx-color-font-pure-white: #ffffff;
+
+  --rcx-color-stroke-extra-light: var(--xt-border);
+  --rcx-color-stroke-light: color-mix(in srgb, var(--xt-text) 16%, transparent);
+  --rcx-color-stroke-medium: color-mix(in srgb, var(--xt-text) 26%, transparent);
+  --rcx-color-stroke-dark: color-mix(in srgb, var(--xt-text) 42%, transparent);
+  --rcx-color-stroke-extra-dark: color-mix(in srgb, var(--xt-text) 58%, transparent);
+  --rcx-color-stroke-highlight: var(--xt-accent);
+
+  --rcx-message-generic-preview-content-background-color: color-mix(in srgb, var(--xt-text) 7%, var(--xt-bubble-in));
+  --rcx-message-generic-preview-icon-background-color: color-mix(in srgb, var(--xt-text) 14%, var(--xt-bubble-in));
+  --rcx-message-generic-preview-border-color: var(--xt-border);
+  --rcx-message-generic-preview-title-color: var(--xt-accent);
+  --rcx-message-generic-preview-description-color: var(--xt-muted);
+  --rcx-message-generic-preview-context-color: var(--xt-muted);
+
+  --rcx-color-button-background-primary-default: var(--xt-accent);
+  --rcx-color-button-background-primary-hover: color-mix(in srgb, var(--xt-accent) 88%, #000);
+  --rcx-color-button-background-primary-press: color-mix(in srgb, var(--xt-accent) 78%, #000);
+  --rcx-color-button-background-primary-focus: var(--xt-accent);
+  --rcx-color-button-background-primary-keyfocus: var(--xt-accent);
+  --rcx-color-button-font-on-primary: var(--xt-accent-ink);
+
+  --rcx-color-button-background-secondary-default: color-mix(in srgb, var(--xt-text) 8%, transparent);
+  --rcx-color-button-background-secondary-hover: color-mix(in srgb, var(--xt-text) 14%, transparent);
+  --rcx-color-button-background-secondary-press: color-mix(in srgb, var(--xt-text) 20%, transparent);
+
+  /* RC paints the composer with this when editing a message — keep it in-theme */
+  --rcx-color-status-background-warning-2: color-mix(in srgb, var(--xt-accent) 10%, var(--xt-composer));
+  --rcx-color-badge-background-level-2: var(--xt-accent);
+  --rcx-color-badge-background-level-1: color-mix(in srgb, var(--xt-accent) 65%, var(--xt-muted));
+  --rcx-color-shadow-elevation-border: var(--xt-border);
+  --rcx-color-shadow-elevation-1: rgba(0, 0, 0, 0.16);
+  --rcx-card-background-color: var(--xt-header);
+  --rcx-card-color: var(--xt-text);
+
+  /* legacy RC variables still used by a few room components */
+  --primary-font-color: var(--xt-text);
+  --secondary-font-color: var(--xt-muted);
+  --content-background-color: var(--xt-wall);
+  --component-color: var(--xt-sidebar);
+  --primary-action-color: var(--xt-accent);
+  --rooms-list-background-color: var(--xt-sidebar);
+  --rooms-list-title-color: var(--xt-muted);
+  --custom-scrollbar-color: color-mix(in srgb, var(--xt-text) 22%, transparent);
+
+  color-scheme: light;
+}
+html[data-xt-theme="telegram-night"],
+html[data-xt-theme="midnight"],
+html[data-xt-theme="ocean"] {
+  color-scheme: dark;
+}
+
+/* keep the app from flashing the old surface behind our wallpaper */
+html[data-xt-theme],
+html[data-xt-theme] body {
+  background-color: var(--xt-app-bg) !important;
+}
+
+/* ------------------------ C. shell / sidebar ----------------------------- */
+/* Room list column: width on the region wrapper — inner nav fills it (no dead gutter). */
+html[data-xt-theme] #rocket-chat,
+html[data-xt-theme] #rocket-chat.menu-nav {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 0 !important;
+  column-gap: 0 !important;
+}
+
+html[data-xt-theme] #sidebar-region,
+html[data-xt-theme] [data-qa="sidebar-region"],
+html[data-xt-theme] aside#sidebar-region {
+  flex: 0 0 var(--xt-sidebar-w) !important;
+  width: var(--xt-sidebar-w) !important;
+  min-width: var(--xt-sidebar-w) !important;
+  max-width: var(--xt-sidebar-w) !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  transition: width 180ms ease, min-width 180ms ease, max-width 180ms ease, flex-basis 180ms ease;
+}
+
+html[data-xt-theme] #main-content,
+html[data-xt-theme] main#main-content {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transition: flex-basis 180ms ease, width 180ms ease;
+}
+
+html[data-xt-theme] .rcx-sidebar--main,
+html[data-xt-theme] nav.rcx-sidebar--main.sidebar-region-item {
+  background-color: var(--xt-sidebar) !important;
+  border-inline-end: 1px solid var(--xt-border) !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+html[data-xt-theme] .rcx-sidebar {
+  background-color: var(--xt-sidebar);
+}
+
+/* sidebar group headers ("Channels", "Direct messages") */
+html[data-xt-theme] .rcx-sidebar-collapse-group__title {
+  color: var(--xt-muted) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+html[data-xt-theme] .rcx-sidebar-collapse-group__bar:hover {
+  background: var(--xt-hover) !important;
+  border-radius: 8px;
+}
+
+/* chat rows — Telegram-like rounded rows with hover/selected states */
+html[data-xt-theme] .rcx-sidebar-item {
+  border-radius: 10px !important;
+  margin: 1px 6px !important;
+  padding: 4px 8px !important;
+  transition: background-color 120ms ease, color 120ms ease;
+  min-height: 40px;
+}
+html[data-xt-theme] .rcx-sidebar-item:hover {
+  background-color: var(--xt-hover) !important;
+}
+html[data-xt-theme] .rcx-sidebar-item.rcx-item--selected,
+html[data-xt-theme] .rcx-sidebar-item--selected,
+html[data-xt-theme] .rcx-sidebar-item[aria-current="page"] {
+  background-color: var(--xt-accent) !important;
+  color: var(--xt-accent-ink) !important;
+}
+html[data-xt-theme] .rcx-sidebar-item--selected .rcx-sidebar-item__title,
+html[data-xt-theme] .rcx-sidebar-item--selected .rcx-sidebar-item__title a,
+html[data-xt-theme] .rcx-sidebar-item--selected .rcx-sidebar-item__subtitle,
+html[data-xt-theme] .rcx-sidebar-item--selected .rcx-sidebar-item__timestamp,
+html[data-xt-theme] .rcx-sidebar-item--selected .rcx-icon {
+  color: var(--xt-accent-ink) !important;
+}
+html[data-xt-theme] .rcx-sidebar-item--selected .rcx-sidebar-item__icon,
+html[data-xt-theme] .rcx-sidebar-item--selected .rcx-sidebar-item__actions {
+  opacity: 0.9;
+}
+
+html[data-xt-theme] .rcx-sidebar-item__title,
+html[data-xt-theme] .rcx-sidebar-item__title a {
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-sidebar-item[data-unread="true"] .rcx-sidebar-item__title,
+html[data-xt-theme] .rcx-sidebar-item[data-unread="true"] .rcx-sidebar-item__title a {
+  font-weight: 700 !important;
+}
+html[data-xt-theme] .rcx-sidebar-item__subtitle {
+  font-size: 12.5px !important;
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rcx-sidebar-item__timestamp {
+  font-size: 11.5px !important;
+  color: var(--xt-time) !important;
+}
+/* avatar shape: data-xt-avatars on <html> (round | square) */
+html[data-xt-theme][data-xt-avatars="round"] .rcx-sidebar-item__avatar .rcx-avatar,
+html[data-xt-theme][data-xt-avatars="round"] .rcx-sidebar-item__avatar .rcx-avatar__element,
+html[data-xt-theme][data-xt-avatars="round"] .rcx-sidebar-item__avatar img,
+html[data-xt-theme][data-xt-avatars="round"] .rcx-room-header .rcx-avatar,
+html[data-xt-theme][data-xt-avatars="round"] .rcx-room-header .rcx-avatar__element,
+html[data-xt-theme][data-xt-avatars="round"] .rcx-room-header img,
+html[data-xt-theme][data-xt-avatars="round"] .rcx-message .rcx-avatar,
+html[data-xt-theme][data-xt-avatars="round"] .rcx-message .rcx-avatar__element,
+html[data-xt-theme][data-xt-avatars="round"] .rcx-message .rcx-avatar img,
+html[data-xt-theme][data-xt-avatars="round"] .rcx-message figure.rcx-avatar {
+  border-radius: 50% !important;
+  overflow: hidden;
+}
+
+html[data-xt-theme][data-xt-avatars="square"] .rcx-sidebar-item__avatar .rcx-avatar,
+html[data-xt-theme][data-xt-avatars="square"] .rcx-sidebar-item__avatar .rcx-avatar__element,
+html[data-xt-theme][data-xt-avatars="square"] .rcx-sidebar-item__avatar img,
+html[data-xt-theme][data-xt-avatars="square"] .rcx-room-header .rcx-avatar,
+html[data-xt-theme][data-xt-avatars="square"] .rcx-room-header .rcx-avatar__element,
+html[data-xt-theme][data-xt-avatars="square"] .rcx-room-header img,
+html[data-xt-theme][data-xt-avatars="square"] .rcx-message .rcx-avatar,
+html[data-xt-theme][data-xt-avatars="square"] .rcx-message .rcx-avatar__element,
+html[data-xt-theme][data-xt-avatars="square"] .rcx-message .rcx-avatar img,
+html[data-xt-theme][data-xt-avatars="square"] .rcx-message figure.rcx-avatar {
+  border-radius: calc(var(--xt-radius) * 0.65) !important;
+  overflow: hidden;
+}
+
+/* avatars a touch bigger, like Telegram's 54px chat avatars (scaled down) */
+html[data-xt-theme] .rcx-sidebar-item__avatar .rcx-avatar--x28,
+html[data-xt-theme] .rcx-sidebar-item__avatar .rcx-avatar {
+  width: 32px !important;
+  height: 32px !important;
+}
+html[data-xt-theme] .rcx-sidebar-item__avatar .rcx-avatar__element {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+/* sidebar footer / branding */
+html[data-xt-theme] .rcx-sidebar-footer {
+  border-top: 1px solid var(--xt-border) !important;
+  background: var(--xt-sidebar) !important;
+}
+html[data-xt-theme] .rcx-sidebar-footer__content * {
+  color: var(--xt-muted) !important;
+  font-size: 11px !important;
+}
+html[data-xt-theme] [data-rp-footer-segment] {
+  color: var(--xt-muted) !important;
+  border-top-color: var(--xt-border) !important;
+}
+html[data-xt-theme] [data-rp-footer-segment] #rp-footer-welcome {
+  color: var(--xt-name) !important;
+}
+html[data-xt-theme] [data-rp-footer-segment] #rp-footer-clock {
+  color: var(--xt-muted) !important;
+  opacity: 1 !important;
+}
+html[data-xt-theme][data-xt-clean="on"] .rcx-sidebar-footer__content {
+  display: none !important;
+}
+
+/* unread badge — Telegram-style red pill */
+html[data-xt-theme] .rcx-badge,
+html[data-xt-theme] .rcx-badge--primary,
+html[data-xt-theme] .rcx-badge--secondary,
+html[data-xt-theme] .rcx-badge--danger {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 7px !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background-color: var(--xt-unread) !important;
+  color: var(--xt-unread-ink) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 20px !important;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+html[data-xt-theme] .rcx-badge--small {
+  min-width: 10px !important;
+  min-height: 10px !important;
+  height: 10px !important;
+  padding: 0 !important;
+  box-shadow: none;
+}
+html[data-xt-theme] .rcx-button__badge .rcx-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px !important;
+  font-size: 11px !important;
+  line-height: 18px !important;
+}
+html[data-xt-theme] .rcx-sidebar-item .rcx-item__row > .rcx-item__actions:has(.rcx-badge),
+html[data-xt-theme] .rcx-sidebar-item .rcx-item__actions--reveal-hover:has(.rcx-badge) {
+  display: flex !important;
+  block-size: auto !important;
+  height: auto !important;
+  width: auto !important;
+  min-width: 1.25rem !important;
+  opacity: 1 !important;
+  overflow: visible !important;
+}
+html[data-xt-theme] .rcx-sidebar-item .rcx-badge {
+  background-color: var(--xt-accent) !important;
+  color: var(--xt-accent-ink) !important;
+}
+html[data-xt-theme] .rcx-sidebar-item--selected .rcx-badge,
+html[data-xt-theme] .rcx-sidebar-item.rcx-item--selected .rcx-badge,
+html[data-xt-theme] .rcx-sidebar-item[aria-current="page"] .rcx-badge {
+  background-color: var(--xt-accent-ink) !important;
+  color: var(--xt-accent) !important;
+  box-shadow: none;
+}
+
+/* ---- room header -------------------------------------------------------- */
+html[data-xt-theme] .rcx-room-header,
+html[data-xt-theme] header.rcx-room-header,
+html[data-xt-theme] .rcx-room-header__container,
+html[data-xt-theme] .rcx-header,
+html[data-xt-theme] .rcx-room-header__content {
+  background-color: var(--xt-header) !important;
+  border-bottom: 1px solid var(--xt-border) !important;
+  color: var(--xt-text-strong) !important;
+}
+html[data-xt-theme] .rcx-room-header {
+  min-height: 52px !important;
+  height: 52px !important;
+  padding-inline: 12px !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+/* RC 9 paints an inner Box (backgroundColor: room) over the <header> */
+html[data-xt-theme] header.rcx-room-header > .rcx-box,
+html[data-xt-theme] .rcx-room-header > .rcx-box {
+  background-color: var(--xt-header) !important;
+  color: var(--xt-text-strong) !important;
+}
+html[data-xt-theme] .rcx-room-header h1,
+html[data-xt-theme] .rcx-room-header h2,
+html[data-xt-theme] .rcx-room-header h1 *,
+html[data-xt-theme] .rcx-room-header h2 * {
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  color: var(--xt-text-strong) !important;
+  letter-spacing: -0.01em;
+}
+html[data-xt-theme] .rcx-room-header .rcx-avatar,
+html[data-xt-theme] .rcx-room-header .rcx-avatar__element,
+html[data-xt-theme] .rcx-room-header img {
+  object-fit: cover;
+}
+/* the room identity block (avatar + title) gets a little more air */
+html[data-xt-theme] .rcx-room-header h1 + * {
+  line-height: 1.2;
+}
+html[data-xt-theme] .rcx-room-header .rcx-button-group {
+  gap: 2px;
+}
+html[data-xt-theme] .rcx-room-header .rcx-button--square {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px;
+}
+html[data-xt-theme] .rcx-room-header .rcx-avatar--x28,
+html[data-xt-theme] .rcx-room-header .rcx-avatar--x36 {
+  width: 34px !important;
+  height: 34px !important;
+}
+html[data-xt-theme] .rcx-room-header .rcx-avatar__element {
+  width: 34px !important;
+  height: 34px !important;
+}
+html[data-xt-theme] .rcx-room-header .rcx-button--square {
+  border-radius: 50% !important;
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rcx-room-header .rcx-button--square:hover {
+  background-color: var(--xt-hover) !important;
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-room-header .rcx-divider {
+  opacity: 0.4;
+}
+
+/* RC 9 room chrome (title is h1 with color: titles-labels, often no __title class) */
+html[data-xt-theme] .rcx-room-header__title,
+html[data-xt-theme] .rcx-room-header__title a,
+html[data-xt-theme] .rcx-room-header__title span,
+html[data-xt-theme] .rcx-header__title,
+html[data-xt-theme] .rcx-header__title a {
+  color: var(--xt-text-strong) !important;
+}
+html[data-xt-theme] .rcx-room-header__subtitle,
+html[data-xt-theme] .rcx-room-header__topic,
+html[data-xt-theme] .rcx-header__subtitle {
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rcx-room-header .rcx-tag,
+html[data-xt-theme] .rcx-room-header .rcx-badge {
+  background-color: color-mix(in srgb, var(--xt-text) 10%, transparent) !important;
+  color: var(--xt-chip-text, var(--xt-muted)) !important;
+  box-shadow: none;
+}
+/* room toolbar row (call, video, members, …) — often a ButtonGroup without rcx-* chrome */
+html[data-xt-theme] .rcx-room-header [role="toolbar"],
+html[data-xt-theme] .rcx-room-header .rcx-button-group {
+  background-color: transparent !important;
+}
+html[data-xt-theme] .rcx-room-header [role="toolbar"] .rcx-button,
+html[data-xt-theme] .rcx-room-header .rcx-button-group .rcx-button,
+html[data-xt-theme] .rcx-room-header .rcx-button--icon,
+html[data-xt-theme] .rcx-room-header .rcx-button--square {
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rcx-room-header [role="toolbar"] .rcx-button:hover,
+html[data-xt-theme] .rcx-room-header .rcx-button-group .rcx-button:hover {
+  background-color: var(--xt-hover) !important;
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-room-header .rcx-icon {
+  color: inherit !important;
+}
+
+/* ---- RC 9 global navbar (search Ctrl+K, home, directory, avatar) -------- */
+html[data-xt-theme] nav.rcx-navbar,
+html[data-xt-theme] .rcx-navbar {
+  background-color: var(--xt-header) !important;
+  border-bottom-color: var(--xt-border) !important;
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-navbar-section,
+html[data-xt-theme] .rcx-navbar-group,
+html[data-xt-theme] .rcx-navbar-item {
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-navbar .rcx-button,
+html[data-xt-theme] .rcx-navbar .rcx-button--icon,
+html[data-xt-theme] .rcx-navbar .rcx-navbar-item .rcx-button {
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rcx-navbar .rcx-button:hover,
+html[data-xt-theme] .rcx-navbar .rcx-button--icon:hover {
+  background-color: var(--xt-hover) !important;
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-navbar .rcx-icon {
+  color: inherit !important;
+}
+html[data-xt-theme] .rcx-navbar .rcx-input-box,
+html[data-xt-theme] .rcx-navbar .rcx-input-box--undecorated,
+html[data-xt-theme] .rcx-navbar input,
+html[data-xt-theme] .rcx-navbar .rcx-input-box__wrapper {
+  background-color: color-mix(in srgb, var(--xt-text) 6%, var(--xt-header)) !important;
+  border-color: var(--xt-border) !important;
+  color: var(--xt-text) !important;
+  border-radius: 999px !important;
+}
+html[data-xt-theme] .rcx-navbar input::placeholder {
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rcx-navbar-divider {
+  border-color: var(--xt-border) !important;
+}
+
+/* /home — RC 9 paints tiles with atomic rcx-css-* colours; route attr wins */
+html[data-xt-theme][data-xt-route="home"] #main-content,
+html[data-xt-theme][data-xt-route="home"] #main-content .main-content-flex,
+html[data-xt-theme][data-xt-route="directory"] #main-content {
+  background-color: var(--xt-wall) !important;
+  background-image: var(--xt-wall-image) !important;
+  background-size: var(--xt-wall-size);
+  background-repeat: var(--xt-wall-repeat);
+  background-position: var(--xt-wall-pos);
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme][data-xt-route="home"] #main-content [class*="rcx-css-"] {
+  background-color: transparent !important;
+  color: var(--xt-text) !important;
+  border-color: var(--xt-border) !important;
+}
+html[data-xt-theme][data-xt-route="home"] #main-content h1,
+html[data-xt-theme][data-xt-route="home"] #main-content h2,
+html[data-xt-theme][data-xt-route="home"] #main-content h3 {
+  color: var(--xt-text-strong) !important;
+}
+html[data-xt-theme][data-xt-route="home"] [data-rp-home-tile],
+html[data-xt-theme][data-xt-route="home"] #main-content .rcx-card {
+  background-color: var(--xt-header) !important;
+  color: var(--xt-text) !important;
+  border-color: var(--xt-border) !important;
+  box-shadow: var(--xt-shadow) !important;
+}
+html[data-xt-theme][data-xt-route="home"] [data-rp-home-tile] [class*="rcx-css-"] {
+  background-color: transparent !important;
+  color: inherit !important;
+}
+html[data-xt-theme][data-xt-route="home"] #main-content .rcx-button {
+  background-color: color-mix(in srgb, var(--xt-text) 8%, var(--xt-header)) !important;
+  color: var(--xt-text-strong) !important;
+  border-color: var(--xt-border) !important;
+}
+html[data-xt-theme][data-xt-route="home"] #main-content .rcx-button--primary {
+  background-color: var(--xt-accent) !important;
+  color: var(--xt-accent-ink) !important;
+}
+html[data-xt-theme][data-xt-route="directory"] #main-content .rcx-table,
+html[data-xt-theme][data-xt-route="directory"] #main-content .rcx-table__cell,
+html[data-xt-theme][data-xt-route="directory"] #main-content .rcx-table__row {
+  background-color: var(--xt-header) !important;
+  color: var(--xt-text) !important;
+  border-color: var(--xt-border) !important;
+}
+
+/* sidebar inbox / group headers (FAVORITES, Channels, …) */
+html[data-xt-theme] .rcx-item-group-header,
+html[data-xt-theme] .rcx-item-group-header--sticky {
+  background-color: var(--xt-sidebar) !important;
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rcx-item-group-title {
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rcx-sidebar-collapse-group__bar,
+html[data-xt-theme] .rcx-sidebar-accordion-item__bar {
+  background-color: var(--xt-sidebar) !important;
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rcx-sidebar .rcx-input-box,
+html[data-xt-theme] .rcx-sidebar input[type="search"],
+html[data-xt-theme] .rcx-sidebar input[type="text"] {
+  background-color: color-mix(in srgb, var(--xt-text) 6%, var(--xt-sidebar)) !important;
+  border-color: var(--xt-border) !important;
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-sidebar input::placeholder {
+  color: var(--xt-muted) !important;
+}
+
+/* Composer band — RC 9 wraps .rc-message-box in footer[aria-label=…] */
+html[data-xt-theme] footer[aria-label="Room composer"],
+html[data-xt-theme] footer[aria-label="Thread composer"],
+html[data-xt-theme] .rcx-footer-composer,
+html[data-xt-theme] .messages-container > footer {
+  background-color: var(--xt-composer) !important;
+  border-top: 1px solid var(--xt-border) !important;
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] footer[aria-label="Room composer"] .rcx-box,
+html[data-xt-theme] footer[aria-label="Thread composer"] .rcx-box,
+html[data-xt-theme] .rcx-footer-composer .rcx-box {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+html[data-xt-theme] footer[aria-label="Room composer"] [contenteditable="true"],
+html[data-xt-theme] footer[aria-label="Thread composer"] [contenteditable="true"],
+html[data-xt-theme] footer[aria-label="Room composer"] [role="textbox"],
+html[data-xt-theme] footer[aria-label="Thread composer"] [role="textbox"],
+html[data-xt-theme] .rcx-editor__editor {
+  color: var(--xt-text) !important;
+  background: transparent !important;
+}
+html[data-xt-theme] footer[aria-label="Room composer"] .rcx-button,
+html[data-xt-theme] footer[aria-label="Thread composer"] .rcx-button {
+  color: var(--xt-muted) !important;
+}
+
+/* ---- message list surface ---------------------------------------------- */
+html[data-xt-theme] .messages-box,
+html[data-xt-theme] .messages-container,
+html[data-xt-theme] .messages-container-main,
+html[data-xt-theme] .messages-container-wrapper,
+html[data-xt-theme] .main-content-flex,
+html[data-xt-theme] #main-content {
+  background-color: var(--xt-wall) !important;
+}
+html[data-xt-theme] .messages-box,
+html[data-xt-theme] .rcx-room-body {
+  background-image: var(--xt-wall-image);
+  background-size: var(--xt-wall-size);
+  background-repeat: var(--xt-wall-repeat);
+  background-position: var(--xt-wall-pos);
+  background-attachment: local;
+}
+html[data-xt-theme] [data-qa-rc-room],
+html[data-xt-theme] .rcx-room-body,
+html[data-xt-theme] .rcx-room-body__scroll,
+html[data-xt-theme] section.messages-container--main {
+  background-color: var(--xt-wall) !important;
+  color: var(--xt-text);
+}
+/* solid list skins sit on top of the wallpaper — punch through when a pattern is on */
+html[data-xt-theme]:is([data-xt-wall="dots"], [data-xt-wall="gradient"], [data-xt-wall="bubbles"]) {
+  --rcx-color-surface-room: transparent;
+}
+html[data-xt-theme]:is([data-xt-wall="dots"], [data-xt-wall="gradient"], [data-xt-wall="bubbles"]) .messages-container,
+html[data-xt-theme]:is([data-xt-wall="dots"], [data-xt-wall="gradient"], [data-xt-wall="bubbles"]) .messages-container-wrapper,
+html[data-xt-theme]:is([data-xt-wall="dots"], [data-xt-wall="gradient"], [data-xt-wall="bubbles"]) .messages-container-main,
+html[data-xt-theme]:is([data-xt-wall="dots"], [data-xt-wall="gradient"], [data-xt-wall="bubbles"]) .rcx-room-body__scroll,
+html[data-xt-theme]:is([data-xt-wall="dots"], [data-xt-wall="gradient"], [data-xt-wall="bubbles"]) [data-overlayscrollbars],
+html[data-xt-theme]:is([data-xt-wall="dots"], [data-xt-wall="gradient"], [data-xt-wall="bubbles"]) [data-overlayscrollbars-viewport] {
+  background-color: transparent !important;
+}
+
+/* ---------------------------- D. bubbles -------------------------------- */
+html[data-xt-bubbles="on"] .rcx-message:not(.rcx-message-system),
+html[data-xt-bubbles="on"] .rcx-message[data-rp-pin-preview],
+html[data-xt-bubbles="on"] li.rcx-message-system[data-rp-pin-preview],
+html[data-xt-bubbles="on"] .rcx-message.rcx-message-system[data-rp-pin-preview] {
+  display: flex !important;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 1px 14px !important;
+  margin: 0 0 1px !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  border: 0 !important;
+}
+html[data-xt-bubbles="on"] .rcx-message[data-own="true"],
+html[data-xt-bubbles="on"] .rcx-message[data-rp-pin-preview][data-own="true"],
+html[data-xt-bubbles="on"] li.rcx-message-system[data-rp-pin-preview][data-own="true"] {
+  flex-direction: row-reverse;
+}
+/* Show your avatar on the first message of each outgoing group (Telegram hides it; we keep it). */
+html[data-xt-bubbles="on"] .rcx-message[data-own="true"][data-sequential="true"] > .rcx-message-container--left {
+  display: none !important;
+}
+html[data-xt-bubbles="on"] .rcx-message[data-own="true"]:not([data-sequential="true"]) > .rcx-message-container--left {
+  display: flex !important;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  margin-inline-start: 6px;
+}
+html[data-xt-bubbles="on"] .rcx-message[data-own="true"][data-sequential="true"] {
+  padding-inline-end: calc(var(--xt-avatar) + 30px) !important;
+}
+html[data-xt-bubbles="on"] .rcx-message > .rcx-message-container--left {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  padding: 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  margin-top: 2px;
+}
+html[data-xt-bubbles="off"] .rcx-message > .rcx-message-container--left .rcx-avatar {
+  width: var(--xt-avatar) !important;
+  height: var(--xt-avatar) !important;
+}
+
+/* the bubble itself */
+html[data-xt-bubbles="on"] .rcx-message:not(.rcx-message-system) > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-bubbles="on"] .rcx-message[data-rp-pin-preview] > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-bubbles="on"] li.rcx-message-system[data-rp-pin-preview] > .rcx-message-container:not(.rcx-message-container--left) {
+  position: relative;
+  flex: 0 1 auto;
+  width: fit-content;
+  min-width: 84px;
+  max-width: min(66%, 700px);
+  /* no !important on var()-driven colours: Chromium fails to invalidate
+     `!important` declarations when the custom property changes (theme/accent switch). */
+  background-color: var(--xt-bubble-in);
+  color: var(--xt-text);
+  border-radius: var(--xt-radius);
+  border-bottom-left-radius: var(--xt-radius-sm);
+  padding: 6px 10px 8px !important;
+  box-shadow: var(--xt-shadow);
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  transition: background-color 120ms ease;
+}
+html[data-xt-bubbles="on"] .rcx-message[data-own="true"] > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-bubbles="on"] .rcx-message[data-rp-pin-preview][data-own="true"] > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-bubbles="on"] li.rcx-message-system[data-rp-pin-preview][data-own="true"] > .rcx-message-container:not(.rcx-message-container--left) {
+  min-width: 108px;
+  background-color: var(--xt-bubble-own);
+  color: var(--xt-text-own);
+  border-bottom-left-radius: var(--xt-radius);
+  border-bottom-right-radius: var(--xt-radius-sm);
+}
+
+/* tail: last bubble of a group gets the squared "beak" corner */
+html[data-xt-bubbles="on"] .rcx-message[data-own="false"]:not([data-sequential="true"]) > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-bubbles="on"] .rcx-message[data-own="false"]:has(+ .rcx-message[data-own="false"][data-sequential="false"]):not(:has(+ .rcx-message-divider)) > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-bubbles="on"] .rcx-message[data-rp-pin-preview][data-own="false"] > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-bubbles="on"] li.rcx-message-system[data-rp-pin-preview][data-own="false"] > .rcx-message-container:not(.rcx-message-container--left) {
+  border-bottom-left-radius: var(--xt-radius-sm);
+}
+html[data-xt-bubbles="on"] .rcx-message[data-own="true"]:has(+ .rcx-message[data-own="true"][data-sequential="false"]) > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-bubbles="on"] .rcx-message[data-rp-pin-preview][data-own="true"] > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-bubbles="on"] li.rcx-message-system[data-rp-pin-preview][data-own="true"] > .rcx-message-container:not(.rcx-message-container--left) {
+  border-bottom-right-radius: var(--xt-radius-sm);
+}
+
+/* grouped messages: tighter gaps, and the bubble keeps the avatar gutter */
+html[data-xt-bubbles="on"] .rcx-message[data-sequential="true"] {
+  margin-top: 0 !important;
+  margin-bottom: 1px !important;
+}
+html[data-xt-bubbles="on"] .rcx-message[data-own="false"][data-sequential="true"] {
+  padding-inline-start: calc(var(--xt-avatar) + 30px) !important;
+}
+/* the empty avatar slot RC renders on continuation rows must not eat flex gap/margins */
+html[data-xt-bubbles="on"] .rcx-message[data-sequential="true"] > .rcx-message-container--left {
+  display: none !important;
+}
+/* neutralise the 1px offsets Rocket.Chat's own styles put on the bubble wrapper */
+html[data-xt-bubbles="on"] .rcx-message > .rcx-message-container:not(.rcx-message-container--left) {
+  margin-block: 0 !important;
+}
+/* a group ends when the next row is not a continuation of the same author */
+html[data-xt-bubbles="on"] .rcx-message:not(:has(+ .rcx-message[data-sequential="true"])) {
+  margin-bottom: 8px !important;
+}
+html[data-xt-bubbles="on"] .rcx-message-divider + .rcx-message,
+html[data-xt-bubbles="on"] .rcx-message-system + .rcx-message {
+  margin-top: 2px !important;
+}
+
+/* Native RC stack: header row (name + time) then body. Do not let RTL wrap them. */
+html[data-xt-bubbles="on"] .rcx-message-header,
+html[data-xt-bubbles="on"] .rcx-message-header__wrapper {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: baseline !important;
+  justify-content: flex-start !important;
+  direction: ltr !important;
+  gap: 6px;
+  padding: 0 0 2px !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  min-width: 0;
+  background: transparent !important;
+  overflow: visible !important;
+  position: static !important;
+  width: 100%;
+  max-width: 100%;
+}
+html[data-xt-bubbles="on"] .rcx-message-header__name-container {
+  display: inline !important;
+  flex: 0 1 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  color: var(--xt-name) !important;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+html[data-xt-bubbles="on"] .rcx-message-header__name {
+  color: inherit !important;
+}
+html[data-xt-theme] .rcx-message-header__role,
+html[data-xt-theme] .rcx-message-header__role .rcx-tag,
+html[data-xt-theme] .rcx-message-header .rcx-tag {
+  --rcx-color-font-pure-white: var(--xt-chip-text);
+  background-color: color-mix(in srgb, var(--xt-text) 10%, transparent) !important;
+  color: var(--xt-chip-text) !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+  padding: 1px 7px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+}
+html[data-xt-theme] .rcx-message-header__role *,
+html[data-xt-theme] .rcx-message-header .rcx-tag * {
+  color: var(--xt-chip-text) !important;
+  background: transparent !important;
+}
+
+/* @mentions in the body — Fuselage Tag is dark + font-pure-white; follow accent */
+html[data-xt-theme] .rcx-message-body .mention-link,
+html[data-xt-theme] .rcx-message-body a.mention-link,
+html[data-xt-theme] .rcx-message-body .rcx-tag,
+html[data-xt-theme] .rcx-message-body a[data-username],
+html[data-xt-theme] .rcx-message-body button[data-username] {
+  --rcx-color-font-pure-white: var(--xt-accent);
+  --rcx-color-button-font-on-primary: var(--xt-accent);
+  background-color: color-mix(in srgb, var(--xt-accent) 16%, transparent) !important;
+  color: var(--xt-accent) !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+  text-decoration: none !important;
+}
+html[data-xt-theme] .rcx-message-body .mention-link {
+  background-color: transparent !important;
+  padding: 0 !important;
+}
+html[data-xt-theme] .rcx-message-body .mention-link .rcx-tag,
+html[data-xt-theme] .rcx-message-body .mention-link > .rcx-box {
+  background-color: color-mix(in srgb, var(--xt-accent) 16%, transparent) !important;
+  color: var(--xt-accent) !important;
+}
+html[data-xt-theme] .rcx-message-body .mention-link *,
+html[data-xt-theme] .rcx-message-body .rcx-tag *:not(.rcx-icon) {
+  color: var(--xt-accent) !important;
+}
+html[data-xt-theme] .rcx-message-body .mention-link .rcx-icon,
+html[data-xt-theme] .rcx-message-body .rcx-tag .rcx-icon {
+  color: var(--xt-accent) !important;
+  background: none !important;
+  background-color: transparent !important;
+}
+
+/* Fuselage mention tag — light and dark themes share accent + bubble mix. */
+html[data-xt-theme] .rcx-tag.rcx-tag--large.rcx-tag--clickable {
+  --rcx-color-font-pure-white: var(--xt-accent);
+  --rcx-color-font-default: var(--xt-accent);
+  --rcx-color-button-font-on-primary: var(--xt-accent);
+  --rcx-tag-background-color: color-mix(in srgb, var(--xt-accent) 18%, var(--xt-bubble-in));
+  --rcx-color-surface-neutral: color-mix(in srgb, var(--xt-accent) 18%, var(--xt-bubble-in));
+  background: color-mix(in srgb, var(--xt-accent) 18%, var(--xt-bubble-in)) !important;
+  background-color: color-mix(in srgb, var(--xt-accent) 18%, var(--xt-bubble-in)) !important;
+  color: var(--xt-accent) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-xt-theme] .rcx-message[data-own="true"] .rcx-tag.rcx-tag--large.rcx-tag--clickable {
+  --rcx-tag-background-color: color-mix(in srgb, var(--xt-accent) 22%, var(--xt-bubble-own));
+  background: color-mix(in srgb, var(--xt-accent) 22%, var(--xt-bubble-own)) !important;
+  background-color: color-mix(in srgb, var(--xt-accent) 22%, var(--xt-bubble-own)) !important;
+}
+html[data-xt-theme] .rcx-tag.rcx-tag--large.rcx-tag--clickable:hover {
+  background: color-mix(in srgb, var(--xt-accent) 28%, var(--xt-bubble-in)) !important;
+  background-color: color-mix(in srgb, var(--xt-accent) 28%, var(--xt-bubble-in)) !important;
+}
+html[data-xt-theme] .rcx-message[data-own="true"] .rcx-tag.rcx-tag--large.rcx-tag--clickable:hover {
+  background: color-mix(in srgb, var(--xt-accent) 32%, var(--xt-bubble-own)) !important;
+  background-color: color-mix(in srgb, var(--xt-accent) 32%, var(--xt-bubble-own)) !important;
+}
+html[data-xt-theme] .rcx-tag.rcx-tag--large.rcx-tag--clickable,
+html[data-xt-theme] .rcx-tag.rcx-tag--large.rcx-tag--clickable * {
+  color: var(--xt-accent) !important;
+}
+html[data-xt-theme] .rcx-tag.rcx-tag--large.rcx-tag--clickable .rcx-icon {
+  color: var(--xt-accent) !important;
+  background: none !important;
+  background-color: transparent !important;
+}
+
+html[data-xt-bubbles="on"] .rcx-message-header__time {
+  position: static !important;
+  inset: auto !important;
+  display: inline !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  color: var(--xt-time) !important;
+  opacity: 1 !important;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html[data-xt-bubbles="on"] .rcx-message[data-own="true"] .rcx-message-header__time {
+  color: var(--xt-time-own) !important;
+}
+html[data-xt-bubbles="on"] .rcx-message-status-indicator {
+  position: static !important;
+  inset: auto !important;
+  color: var(--xt-muted) !important;
+}
+html[data-xt-bubbles="on"] .rcx-message[data-own="true"] .rcx-message-status-indicator {
+  color: var(--xt-time-own) !important;
+}
+html[data-xt-bubbles="on"] .rcx-message-status-indicator .rcx-icon {
+  font-size: 14px !important;
+}
+html[data-xt-bubbles="on"] .rcx-message-status-private-indicator {
+  display: none !important;
+}
+
+/* message text */
+/* tables / long tokens / code must scroll inside the bubble, not widen it */
+html[data-xt-bubbles] .rcx-message-body,
+html[data-xt-bubbles] .rcx-message-body * {
+  max-width: 100%;
+}
+html[data-xt-bubbles] .rcx-message-body pre {
+  display: block;
+  overflow-x: auto;
+}
+/* display:block on <table> collapses columns — keep real table layout + horizontal scroll */
+html[data-xt-theme] .rcx-message-body table,
+html[data-xt-theme] .rcx-table {
+  display: table !important;
+  width: 100%;
+  max-width: 100%;
+  table-layout: auto;
+  border-collapse: collapse;
+}
+html[data-xt-theme] .rcx-message-body thead,
+html[data-xt-theme] .rcx-table thead {
+  display: table-header-group !important;
+}
+html[data-xt-theme] .rcx-message-body tbody,
+html[data-xt-theme] .rcx-table tbody {
+  display: table-row-group !important;
+}
+html[data-xt-theme] .rcx-message-body tr,
+html[data-xt-theme] .rcx-table tr,
+html[data-xt-theme] .rcx-table__row {
+  display: table-row !important;
+}
+html[data-xt-theme] .rcx-message-body th,
+html[data-xt-theme] .rcx-message-body td,
+html[data-xt-theme] .rcx-table__cell,
+html[data-xt-theme] .rcx-table th,
+html[data-xt-theme] .rcx-table td {
+  display: table-cell !important;
+  max-width: none !important;
+  width: auto;
+  color: var(--xt-text);
+  vertical-align: middle;
+}
+html[data-xt-theme] .rcx-message-body th,
+html[data-xt-theme] .rcx-table th,
+html[data-xt-theme] .rcx-table__cell--header {
+  color: var(--xt-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* markdown/JSON tables: RC keeps dark row skins; pair surface + ink with the active theme */
+html[data-xt-theme] .rcx-message .rcx-table,
+html[data-xt-theme] .rcx-message [role="table"] {
+  background-color: transparent !important;
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-message .rcx-table__row,
+html[data-xt-theme] .rcx-message .rcx-table tr {
+  background-color: color-mix(in srgb, var(--xt-text) 5%, var(--xt-bubble-in)) !important;
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-message .rcx-table__row:nth-child(even),
+html[data-xt-theme] .rcx-message .rcx-table tbody tr:nth-child(even) {
+  background-color: color-mix(in srgb, var(--xt-text) 9%, var(--xt-bubble-in)) !important;
+}
+html[data-xt-theme] .rcx-message .rcx-table__cell,
+html[data-xt-theme] .rcx-message .rcx-table td,
+html[data-xt-theme] .rcx-message .rcx-table th {
+  background-color: transparent !important;
+  color: var(--xt-text) !important;
+  border-color: var(--xt-border) !important;
+}
+html[data-xt-theme] .rcx-message .rcx-table__cell *,
+html[data-xt-theme] .rcx-message .rcx-table td * {
+  color: inherit;
+}
+html[data-xt-theme] .rcx-message .rcx-table__cell code,
+html[data-xt-theme] .rcx-message .rcx-table td code {
+  background-color: color-mix(in srgb, var(--xt-text) 10%, var(--xt-bubble-in)) !important;
+  color: var(--xt-text) !important;
+}
+html[data-xt-bubbles] .rcx-message-body :has(> table),
+html[data-xt-theme] .rcx-table__wrapper,
+html[data-xt-theme] [role="table"] {
+  overflow-x: auto;
+  max-width: 100%;
+}
+html[data-xt-bubbles] .rcx-message-body img {
+  max-width: 100%;
+  height: auto;
+}
+html[data-xt-bubbles] .rcx-message-body {
+  font-size: var(--xt-font-size) !important;
+  line-height: 1.36 !important;
+  color: inherit !important;
+  padding: 1px 0 2px !important;
+  max-width: 100% !important;
+}
+html[data-xt-bubbles="on"] .rcx-message-body {
+  display: block !important;
+  box-sizing: border-box;
+  width: 100% !important;
+  unicode-bidi: plaintext;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+html[data-xt-bubbles="on"] .rcx-message-block,
+html[data-xt-bubbles="on"] .rcx-message-reactions,
+html[data-xt-bubbles="on"] .rcx-message-reactions__container {
+  width: 100%;
+  align-self: stretch;
+}
+html[data-xt-bubbles="on"] .rcx-message-body > div:last-child {
+  margin-bottom: 0 !important;
+}
+html[data-xt-bubbles] .rcx-message-body a {
+  color: var(--xt-name) !important;
+  text-decoration: none;
+}
+html[data-xt-bubbles] .rcx-message-body a:hover {
+  text-decoration: underline;
+}
+html[data-xt-bubbles="on"] .rcx-message-block {
+  margin-top: 2px !important;
+}
+
+/* consecutive-message time column for the classic (non bubble) layout */
+html[data-xt-bubbles="off"] .rcx-message {
+  padding: 5px 18px !important;
+  margin: 0 !important;
+  border-radius: 6px;
+}
+html[data-xt-bubbles="off"] .rcx-message:hover {
+  background-color: var(--xt-hover) !important;
+}
+html[data-xt-bubbles="off"] .rcx-message-header__name-container {
+  font-weight: 600;
+  color: var(--xt-text-strong) !important;
+}
+html[data-xt-bubbles="off"] .rcx-message-header__time {
+  color: var(--xt-muted) !important;
+}
+
+/* avatars of messages */
+html[data-xt-bubbles] .rcx-message .rcx-avatar--x36 {
+  width: var(--xt-avatar) !important;
+  height: var(--xt-avatar) !important;
+}
+html[data-xt-bubbles] .rcx-message .rcx-avatar__element--x36 {
+  width: var(--xt-avatar) !important;
+  height: var(--xt-avatar) !important;
+}
+html[data-xt-bubbles="on"] .rcx-message .rcx-avatar {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* selection / highlight states keep working */
+html[data-xt-bubbles="on"] .rcx-message.rcx-message--selected > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-bubbles="on"] .rcx-message[aria-selected="true"] > .rcx-message-container:not(.rcx-message-container--left) {
+  outline: 2px solid var(--xt-accent);
+  outline-offset: 1px;
+}
+html[data-xt-bubbles="on"] .rcx-message.rcx-message--highlight > .rcx-message-container:not(.rcx-message-container--left) {
+  animation: xt-flash 1.2s ease-in-out 2;
+}
+@keyframes xt-flash {
+  0%, 100% { box-shadow: var(--xt-shadow); }
+  50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--xt-accent) 45%, transparent); }
+}
+
+/* hover toolbar -> floating pill (anchored on the bubble, not the far row edge) */
+html[data-xt-bubbles="on"] .rcx-message {
+  position: relative;
+}
+html[data-xt-bubbles="on"] .rcx-message > .rcx-message-toolbar__wrapper {
+  position: absolute !important;
+  top: 0;
+  transform: translateY(calc(-100% - 4px));
+  width: auto !important;
+  max-width: min(66%, 700px) !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  z-index: 15;
+  pointer-events: none;
+}
+html[data-xt-bubbles="on"] .rcx-message:hover > .rcx-message-toolbar__wrapper,
+html[data-xt-bubbles="on"] .rcx-message:focus-within > .rcx-message-toolbar__wrapper,
+html[data-xt-bubbles="on"] .rcx-message > .rcx-message-toolbar__wrapper--visible {
+  pointer-events: auto;
+}
+/* RC renders the wrapper as rcx-box--full, so the toolbar pill sat on the opposite edge */
+html[data-xt-bubbles="on"] .rcx-message[data-own="false"]:not([data-sequential="true"]) > .rcx-message-toolbar__wrapper {
+  inset-inline-start: calc(14px + var(--xt-avatar) + 8px);
+  inset-inline-end: auto !important;
+}
+html[data-xt-bubbles="on"] .rcx-message[data-own="false"][data-sequential="true"] > .rcx-message-toolbar__wrapper {
+  inset-inline-start: calc(14px + var(--xt-avatar) + 30px);
+  inset-inline-end: auto !important;
+}
+html[data-xt-bubbles="on"] .rcx-message[data-own="true"]:not([data-sequential="true"]) > .rcx-message-toolbar__wrapper {
+  inset-inline-end: calc(14px + var(--xt-avatar) + 8px);
+  inset-inline-start: auto !important;
+}
+html[data-xt-bubbles="on"] .rcx-message[data-own="true"][data-sequential="true"] > .rcx-message-toolbar__wrapper {
+  inset-inline-end: calc(14px + var(--xt-avatar) + 30px);
+  inset-inline-start: auto !important;
+}
+html[data-xt-theme] .rcx-message-toolbar {
+  background-color: var(--xt-header) !important;
+  border: 1px solid var(--xt-border) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18) !important;
+  padding: 2px 4px !important;
+}
+html[data-xt-bubbles="on"] .rcx-message .rcx-message-toolbar {
+  position: relative !important;
+  top: auto !important;
+  inset-inline-end: auto !important;
+  inset-inline-start: auto !important;
+  margin-inline: 0 !important;
+  opacity: 1;
+}
+html[data-xt-theme] .rcx-message-toolbar .rcx-button {
+  border-radius: 50% !important;
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rcx-message-toolbar .rcx-button:hover {
+  background-color: var(--xt-hover) !important;
+  color: var(--xt-accent) !important;
+}
+html[data-xt-theme] .rcx-message-toolbar__wrapper {
+  z-index: 5;
+}
+
+/* system / service messages (join, …) -> centred chip — not pin events */
+html[data-xt-bubbles="on"] .rcx-message-system:not([data-rp-pin-event]),
+html[data-xt-bubbles="on"] li.rcx-message-system:not([data-rp-pin-event]),
+html[data-xt-bubbles="on"] .rcx-message.rcx-message-system:not([data-rp-pin-event]) {
+  --rcx-color-font-pure-white: var(--xt-name);
+  --rcx-color-button-font-on-primary: var(--xt-name);
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  /* Padding, not margin: the virtual list measures the row box and drops
+     outside margins, so avatars of stacked joins overlap. */
+  margin-block: 0 !important;
+  padding: 8px 0 !important;
+  text-align: center;
+}
+
+html[data-xt-bubbles="on"] .rcx-message-system:not([data-rp-pin-event]) > .rcx-message-container,
+html[data-xt-bubbles="on"] .rcx-message-system:not([data-rp-pin-event]) .rcx-item__content,
+html[data-xt-bubbles="on"] li.rcx-message-system:not([data-rp-pin-event]) > .rcx-message-container {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  width: auto !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) .rcx-box--full {
+  width: auto !important;
+  max-width: 100% !important;
+  flex: 0 1 auto !important;
+}
+
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) .rcx-message-system__block {
+  display: inline-flex !important;
+  align-items: baseline;
+  flex-wrap: nowrap !important;
+  justify-content: center !important;
+  gap: 4px;
+  width: fit-content !important;
+  max-width: min(96%, 900px) !important;
+  margin-inline: auto !important;
+  background-color: var(--xt-chip) !important;
+  color: var(--xt-chip-text) !important;
+  border-radius: 999px;
+  padding: 2px 11px !important;
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  backdrop-filter: blur(6px);
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+html[data-xt-theme] .rcx-message-system__body {
+  display: inline !important;
+  width: auto !important;
+  max-width: 100% !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  color: inherit !important;
+  font-size: inherit !important;
+}
+
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]):not(:has(.rcx-message-system__block)) > .rcx-message-system__body {
+  display: inline-flex !important;
+  align-items: baseline;
+  flex-wrap: nowrap !important;
+  justify-content: center !important;
+  gap: 4px;
+  width: max-content !important;
+  max-width: min(96%, 900px) !important;
+  margin-inline: auto !important;
+  background-color: var(--xt-chip) !important;
+  color: var(--xt-chip-text) !important;
+  border-radius: 999px;
+  padding: 2px 8px !important;
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  backdrop-filter: blur(6px);
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) .rcx-message-system__body,
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) .rcx-message-system__block * {
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) a,
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) strong,
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) .rcx-message-system__name,
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) [data-username] {
+  white-space: nowrap !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) .rcx-message-system__block,
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) .rcx-message-system__body {
+  color: var(--xt-chip-text) !important;
+}
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) .rcx-message-system__name,
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) .rcx-message-header__name,
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) [data-username],
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) a,
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) button,
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) .rcx-button {
+  color: var(--xt-name) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-xt-theme] .rcx-message-system .rcx-avatar {
+  flex-shrink: 0 !important;
+}
+
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) [class*='truncat'],
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) [class*='ellipsis'] {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  max-width: none !important;
+}
+
+/* join / system chip: time on the same line as text (RC often flex-basis: 100%) */
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) .rcx-message-system__time,
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) .rcx-message__time,
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) [data-qa-type="message-timestamp"],
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) [id$="-time"],
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) time {
+  display: inline !important;
+  width: auto !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+  flex-basis: auto !important;
+  flex-grow: 0 !important;
+  align-self: auto !important;
+  text-align: inherit !important;
+  margin: 0 !important;
+  margin-inline-start: 6px !important;
+  padding: 0 !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.2 !important;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--xt-chip-text) 70%, transparent) !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+}
+
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) .rcx-message-system__block > .rcx-message-system__body {
+  display: inline !important;
+  flex: 0 1 auto !important;
+}
+
+html[data-xt-theme] .rcx-message-system:not([data-rp-pin-event]) .rcx-avatar {
+  margin: 0 !important;
+  align-self: center !important;
+}
+
+/* pin event line: start-aligned muted text (not centred chip) */
+html[data-xt-bubbles="on"] .rcx-message-system[data-rp-pin-event],
+html[data-xt-bubbles="on"] .rcx-message[data-rp-pin-event] {
+  justify-content: flex-start !important;
+  text-align: start !important;
+  padding: 2px 14px 4px !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-rp-pin-event] .rcx-message-system__block,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-event]:not(:has(.rcx-message-system__block)) > .rcx-message-system__body,
+html[data-xt-theme] .rcx-message[data-rp-pin-event] .rcx-message-system__body {
+  background: transparent !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  margin-inline: 0 !important;
+  justify-content: flex-start !important;
+  padding: 0 0 4px !important;
+  color: var(--xt-muted) !important;
+  font-size: 11.5px !important;
+  box-shadow: none !important;
+  width: auto !important;
+  max-width: 100% !important;
+}
+
+/* pin timeline row: unpack quote into the same bubble as a normal message */
+html[data-xt-bubbles="on"] .rcx-message-system[data-rp-pin-event]:not([data-rp-pin-preview]):has(+ [data-rp-pin-preview]) {
+  display: none !important;
+}
+
+html[data-xt-theme] [data-rp-pin-unpack="1"] > .rcx-message-container:not(.rcx-message-container--left) > .rcx-message-system__body,
+html[data-xt-theme] [data-rp-pin-unpack="1"] .rcx-message-container:not(.rcx-message-container--left) > .rcx-message-system__body:first-child {
+  display: none !important;
+}
+
+html[data-xt-bubbles="on"] [data-rp-pin-unpack="1"] > .rcx-message-container--left {
+  display: none !important;
+}
+
+html[data-xt-bubbles="on"] [data-rp-pin-unpack="1"][data-own="false"] > .rcx-message-container--left:has(.rcx-avatar .rcx-avatar__element) {
+  display: flex !important;
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+
+html[data-xt-bubbles="on"] [data-rp-pin-unpack="1"][data-own="true"]:not([data-sequential="true"]) > .rcx-message-container--left {
+  display: flex !important;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  margin-inline-start: 6px;
+}
+
+html[data-xt-theme] [data-rp-pin-preview] blockquote.rcx-attachment__details,
+html[data-xt-theme] [data-rp-pin-preview] .rcx-attachment__details,
+html[data-xt-theme] [data-rp-pin-preview] .rcx-attachment__content,
+html[data-xt-theme] [data-rp-pin-preview] .rcx-attachment__inner,
+html[data-xt-theme] [data-rp-pin-preview] .rcx-attachment--quote,
+html[data-xt-theme] [data-rp-pin-preview] [data-qa-type="message-attachment"] .rcx-attachment__details,
+html[data-xt-theme] [data-rp-pin-preview] .rcx-attachment {
+  background: transparent !important;
+  border: none !important;
+  border-inline-start: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+html[data-xt-bubbles="on"] [data-rp-pin-unpack="1"] .rcx-attachment__author {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  padding: 0 0 2px !important;
+  margin: 0 !important;
+  direction: ltr !important;
+}
+
+html[data-xt-bubbles="on"] [data-rp-pin-unpack="1"] .rcx-attachment__author-name,
+html[data-xt-bubbles="on"] [data-rp-pin-unpack="1"] .rcx-attachment__author a,
+html[data-xt-bubbles="on"] [data-rp-pin-unpack="1"] .rcx-attachment__author [data-username] {
+  font-weight: 600 !important;
+  color: var(--xt-name) !important;
+  font-size: 13px !important;
+}
+
+html[data-xt-bubbles="on"] [data-rp-pin-unpack="1"] .rcx-attachment__description,
+html[data-xt-bubbles="on"] [data-rp-pin-unpack="1"] .rcx-attachment__text {
+  color: inherit !important;
+  font-size: inherit !important;
+  line-height: 1.45 !important;
+}
+
+/* Messages that stay pinned in the timeline */
+html[data-xt-theme] .rcx-message[data-pinned="true"] > .rcx-message-container:not(.rcx-message-container--left),
+html[data-xt-theme] .rcx-message[data-pinned="true"] .rcx-item__content {
+  outline: 1px solid color-mix(in srgb, var(--xt-accent) 42%, transparent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Room pinned-messages strip (RC header / banner) */
+html[data-xt-theme] [class*="pinned-message"],
+html[data-xt-theme] [data-qa="pinned-messages"] {
+  border-radius: var(--xt-radius) !important;
+  border: 1px solid color-mix(in srgb, var(--xt-accent) 35%, var(--xt-border)) !important;
+  background: color-mix(in srgb, var(--xt-bubble-in) 92%, var(--xt-accent) 8%) !important;
+}
+
+/* dividers (date + unread) -> Telegram date chips */
+html[data-xt-theme] .rcx-message-divider {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  margin: 14px 0 10px !important;
+  padding: 0 !important;
+  gap: 0;
+}
+html[data-xt-theme] .rcx-message-divider__bar {
+  display: none !important;
+}
+html[data-xt-theme] .rcx-message-divider__wrapper,
+html[data-xt-theme] .rcx-message-divider__wrapper--unread {
+  background-color: var(--xt-chip) !important;
+  color: var(--xt-chip-text) !important;
+  border-radius: 999px !important;
+  padding: 4px 11px !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  text-transform: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+}
+html[data-xt-theme] .rcx-message-divider--unread .rcx-message-divider__wrapper--unread {
+  background-color: var(--xt-accent) !important;
+  color: var(--xt-accent-ink) !important;
+}
+
+/* ---------------------- typography + bidi (RTL) -------------------------- */
+/* UI font everywhere Rocket.Chat draws text we own; code stays monospace. */
+html[data-xt-theme] {
+  --body-font-family: var(--xt-font-ui);
+}
+html[data-xt-theme] body,
+html[data-xt-theme] .rcx-sidebar,
+html[data-xt-theme] .rcx-sidebar-item,
+html[data-xt-theme] .rcx-sidebar-item__title,
+html[data-xt-theme] .rcx-sidebar-item__subtitle,
+html[data-xt-theme] .rcx-room-header h1,
+html[data-xt-theme] .rcx-message,
+html[data-xt-theme] .rcx-message-body,
+html[data-xt-theme] .rc-message-box,
+html[data-xt-theme] .rc-message-box__textarea,
+html[data-xt-theme] .rcx-input-box,
+html[data-xt-theme] .rcx-option,
+html[data-xt-theme] .rcx-modal__title {
+  font-family: var(--xt-font-ui) !important;
+  font-feature-settings: "cv11", "ss01";
+  font-variant-ligatures: contextual;
+}
+html[data-xt-theme] .rcx-message-body {
+  font-weight: 400;
+  letter-spacing: 0;
+  word-spacing: 0;
+}
+html[data-xt-theme] .rcx-message-header__name-container {
+  letter-spacing: 0;
+}
+html[data-xt-theme] .rcx-message pre,
+html[data-xt-theme] .rcx-message code,
+html[data-xt-theme] .rcx-message-body code {
+  font-family: var(--xt-font-mono) !important;
+  font-feature-settings: normal;
+}
+/* timestamps: tabular digits so they do not jitter, tighter tracking */
+html[data-xt-theme] .rcx-message-header__time {
+  font-feature-settings: "tnum";
+  letter-spacing: 0;
+}
+
+html[data-xt-bubbles="on"] .rcx-message[data-xt-dir="rtl"] .rcx-message-body {
+  line-height: 1.55 !important;
+}
+/* quoted text, lists and code stay aligned with the paragraph direction */
+html[data-xt-theme] .rcx-message-body ul,
+html[data-xt-theme] .rcx-message-body ol {
+  padding-inline-start: 1.4em;
+}
+html[data-xt-theme] .rcx-message-body blockquote {
+  text-align: start;
+}
+
+/* ------------- E. attachments, code, quotes, reactions ------------------- */
+html[data-xt-theme] .rcx-message-body img,
+html[data-xt-theme] .rcx-message-body video,
+html[data-xt-theme] .rcx-attachment img,
+html[data-xt-theme] .rcx-message img.rcx-image {
+  max-width: 100%;
+  border-radius: calc(var(--xt-radius) - 2px);
+}
+html[data-xt-theme] .rcx-message pre,
+html[data-xt-theme] .rcx-message [data-code-block-wrapper],
+html[data-xt-theme] .rcx-message .code-colors,
+html[data-xt-theme] .rcx-message .code-highlight,
+html[data-xt-theme] .rcx-message .hljs,
+html[data-xt-theme] .rcx-message-body pre {
+  background-color: var(--xt-code-bg) !important;
+  color: var(--xt-code-text) !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--xt-border) !important;
+}
+html[data-xt-theme] .rcx-message pre {
+  padding: 10px 12px !important;
+  font-size: 12.5px !important;
+  overflow: auto;
+  max-width: 100%;
+}
+html[data-xt-theme] .rcx-message code,
+html[data-xt-theme] .rcx-message-body code {
+  background-color: var(--xt-code-bg) !important;
+  color: var(--xt-code-text) !important;
+  border-radius: 6px;
+  padding: 1px 5px;
+  font-size: 0.92em;
+}
+html[data-xt-theme] .rcx-message pre code,
+html[data-xt-theme] .rcx-message .code-colors code,
+html[data-xt-theme] .rcx-message .hljs {
+  background: transparent !important;
+  padding: 0 !important;
+  color: var(--xt-code-text) !important;
+}
+/* highlight.js / JSON: RC syntax colors assume a dark pane; force contrast on --xt-code-bg */
+html[data-xt-theme] .rcx-message .hljs,
+html[data-xt-theme] .rcx-message .hljs *,
+html[data-xt-theme] .rcx-message .code-colors,
+html[data-xt-theme] .rcx-message .code-colors * {
+  color: var(--xt-code-text) !important;
+}
+html[data-xt-theme] .rcx-message .hljs .hljs-comment,
+html[data-xt-theme] .rcx-message .hljs .hljs-quote {
+  color: color-mix(in srgb, var(--xt-code-text) 58%, var(--xt-code-bg)) !important;
+}
+html[data-xt-theme] .rcx-message .hljs .hljs-string,
+html[data-xt-theme] .rcx-message .hljs .hljs-title,
+html[data-xt-theme] .rcx-message .hljs .hljs-template-variable {
+  color: color-mix(in srgb, var(--xt-accent) 55%, var(--xt-code-text)) !important;
+}
+html[data-xt-theme] .rcx-message .hljs .hljs-attr,
+html[data-xt-theme] .rcx-message .hljs .hljs-attribute,
+html[data-xt-theme] .rcx-message .hljs .hljs-keyword,
+html[data-xt-theme] .rcx-message .hljs .hljs-selector-tag,
+html[data-xt-theme] .rcx-message .hljs .hljs-name {
+  color: color-mix(in srgb, var(--xt-accent) 72%, var(--xt-code-text)) !important;
+}
+html[data-xt-theme] .rcx-message .hljs .hljs-number,
+html[data-xt-theme] .rcx-message .hljs .hljs-literal,
+html[data-xt-theme] .rcx-message .hljs .hljs-built_in {
+  color: color-mix(in srgb, var(--xt-code-text) 80%, var(--xt-accent)) !important;
+}
+html[data-xt-theme] .rcx-message blockquote {
+  border-inline-start: 3px solid var(--xt-accent) !important;
+  background-color: color-mix(in srgb, var(--xt-accent) 10%, transparent) !important;
+  border-radius: 6px;
+  padding: 4px 10px !important;
+  margin: 4px 0 !important;
+}
+/* RC attachments (files, quotes, url previews) */
+html[data-xt-theme] .rcx-attachment,
+html[data-xt-theme] .rcx-message-generic-preview,
+html[data-xt-theme] .rcx-message-block .rcx-attachment__details {
+  border-radius: calc(var(--xt-radius) - 2px) !important;
+}
+html[data-xt-theme] .rcx-attachment__content,
+html[data-xt-theme] .rcx-attachment__details,
+html[data-xt-theme] .rcx-attachment__inner {
+  background-color: color-mix(in srgb, var(--xt-bubble-in) 94%, var(--xt-text) 6%) !important;
+  border: 1px solid var(--xt-border) !important;
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-attachment__title,
+html[data-xt-theme] .rcx-attachment__title a,
+html[data-xt-theme] .rcx-attachment__description,
+html[data-xt-theme] .rcx-attachment a {
+  color: var(--xt-name) !important;
+}
+html[data-xt-theme] .rcx-attachment--quote,
+html[data-xt-theme] .rcx-attachment[data-type="quote"] {
+  border-inline-start: 3px solid var(--xt-accent) !important;
+  border-radius: 0 !important;
+  padding-inline-start: 8px !important;
+}
+
+/* file cards (MessageGenericPreview): RC keeps a dark surface token */
+html[data-xt-theme] .rcx-message-generic-preview {
+  background-color: color-mix(in srgb, var(--xt-text) 7%, var(--xt-bubble-in)) !important;
+  border-color: var(--xt-border) !important;
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rcx-message[data-own="true"] .rcx-message-generic-preview {
+  background-color: color-mix(in srgb, var(--xt-text-own) 8%, var(--xt-bubble-own)) !important;
+}
+html[data-xt-theme] .rcx-message-generic-preview__icon {
+  background-color: color-mix(in srgb, var(--xt-text) 14%, var(--xt-bubble-in)) !important;
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-message[data-own="true"] .rcx-message-generic-preview__icon {
+  background-color: color-mix(in srgb, var(--xt-text-own) 16%, var(--xt-bubble-own)) !important;
+  color: var(--xt-text-own) !important;
+}
+html[data-xt-theme] .rcx-message-generic-preview__icon-title,
+html[data-xt-theme] .rcx-message-generic-preview__icon .rcx-icon {
+  color: inherit !important;
+}
+html[data-xt-theme] .rcx-message-generic-preview__title,
+html[data-xt-theme] .rcx-message-generic-preview__title-link,
+html[data-xt-theme] .rcx-message-generic-preview__title a {
+  color: var(--xt-accent) !important;
+}
+html[data-xt-theme] .rcx-message-generic-preview__description,
+html[data-xt-theme] .rcx-message-generic-preview__footer {
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rcx-message[data-own="true"] .rcx-message-generic-preview__description,
+html[data-xt-theme] .rcx-message[data-own="true"] .rcx-message-generic-preview__footer {
+  color: var(--xt-time-own) !important;
+}
+
+/* Pinned timeline row (RC 9: data-system-message-type="message_pinned").
+   One card: pin meta, then the quoted body. The quote box is flattened so the
+   percent-encoded link does not sit in a second frame. */
+html[data-xt-bubbles="on"] .rcx-message-system[data-system-message-type="message_pinned"],
+html[data-xt-bubbles="on"] .rcx-message-system[data-system-message-type="message_pinned_e2e"],
+html[data-xt-bubbles="on"] .rcx-message-system[data-rp-pin-preview] {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 6px 0 10px !important;
+  padding: 2px 14px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  text-align: start !important;
+}
+
+html[data-xt-bubbles="on"] .rcx-message-system[data-system-message-type="message_pinned"][data-own="true"],
+html[data-xt-bubbles="on"] .rcx-message-system[data-system-message-type="message_pinned_e2e"][data-own="true"],
+html[data-xt-bubbles="on"] .rcx-message-system[data-rp-pin-preview][data-own="true"] {
+  flex-direction: row-reverse !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] > .rcx-message-container--left,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] > .rcx-message-container--left,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] > .rcx-message-container--left {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-self: flex-start !important;
+  margin-top: 4px !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"],
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"],
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] {
+  --rcx-color-font-pure-white: var(--xt-text);
+  --rcx-color-button-font-on-primary: var(--xt-text);
+  --rcx-color-font-default: var(--xt-text);
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] > .rcx-message-system__container,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] > .rcx-message-system__container,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] > .rcx-message-system__container {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  flex: 0 1 auto !important;
+  box-sizing: border-box !important;
+  width: fit-content !important;
+  min-width: min(100%, 240px) !important;
+  max-width: min(74%, 620px) !important;
+  margin: 0 !important;
+  padding: 8px 12px 10px !important;
+  background-color: color-mix(in srgb, var(--xt-bubble-in) 88%, var(--xt-accent) 12%) !important;
+  color: var(--xt-text) !important;
+  border: 1px solid color-mix(in srgb, var(--xt-accent) 36%, var(--xt-border)) !important;
+  border-inline-start-width: 3px !important;
+  border-inline-start-color: var(--xt-accent) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--xt-shadow) !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"][data-own="true"] > .rcx-message-system__container,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"][data-own="true"] > .rcx-message-system__container,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview][data-own="true"] > .rcx-message-system__container {
+  background-color: var(--xt-bubble-own) !important;
+  color: var(--xt-text-own) !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-message-system__block,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-message-system__block,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-message-system__block {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 0 8px !important;
+  padding: 0 0 8px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--xt-accent) 28%, transparent) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  color: var(--xt-muted) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-message-system__block::before,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-message-system__block::before,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-message-system__block::before {
+  content: "";
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  background-color: var(--xt-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-message-header__name-container,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-message-header__name-container,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-message-header__name-container,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-message-system__name,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-message-system__name,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-message-system__name {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  max-width: 46% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  color: var(--xt-name) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-message-system__body,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-message-system__body,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-message-system__body {
+  display: inline !important;
+  flex: 0 1 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  color: var(--xt-muted) !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  background: transparent !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-message-system__time,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-message-system__time,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-message-system__time {
+  display: inline !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin-block: 0 !important;
+  margin-inline: auto 0 !important;
+  padding: 0 !important;
+  color: var(--xt-muted) !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-attachment,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-attachment__content,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-attachment__details,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-attachment__inner,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] blockquote,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-attachment,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-attachment__content,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-attachment__details,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-attachment__inner,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] blockquote,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-attachment,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-attachment__content,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-attachment__details,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-attachment__inner,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] blockquote {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-attachment__details > :first-child,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-attachment__details > :first-child,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-attachment__details > :first-child {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 0 0 4px !important;
+  color: var(--xt-name) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-attachment__details > :first-child a,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-attachment__details > :first-child a,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-attachment__details > :first-child a {
+  display: inline !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--xt-name) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  -webkit-line-clamp: unset !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-message-body p,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-message-body p,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-message-body p {
+  margin: 0 0 4px !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-message-body p:last-child,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-message-body p:last-child,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-message-body p:last-child {
+  margin-bottom: 0 !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-attachment__details .rcx-avatar,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-attachment__details .rcx-avatar,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-attachment__details .rcx-avatar {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-message-body,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-message-body,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-message-body {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--xt-text) !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-message-body p,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-message-body span,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-message-body .rcx-box,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-message-body p,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-message-body span,
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-message-body .rcx-box,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-message-body p,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-message-body span,
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-message-body .rcx-box {
+  color: var(--xt-text) !important;
+}
+
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned"] .rcx-message-body a[href^="http"],
+html[data-xt-theme] .rcx-message-system[data-system-message-type="message_pinned_e2e"] .rcx-message-body a[href^="http"],
+html[data-xt-theme] .rcx-message-system[data-rp-pin-preview] .rcx-message-body a[href^="http"] {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-top: 8px !important;
+  padding: 6px 8px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  border-radius: 8px !important;
+  border: 1px solid color-mix(in srgb, var(--xt-accent) 32%, transparent) !important;
+  background: color-mix(in srgb, var(--xt-text) 7%, var(--xt-bubble-in)) !important;
+  color: var(--xt-text-strong) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  text-decoration: none !important;
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-all !important;
+  white-space: normal !important;
+}
+
+/* reactions -> small pills under the bubble */
+html[data-xt-theme] .rcx-message-reactions__container {
+  gap: 4px !important;
+  margin-top: 4px !important;
+}
+html[data-xt-theme] .rcx-message-reactions__reaction {
+  background-color: color-mix(in srgb, var(--xt-accent) 14%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--xt-accent) 30%, transparent) !important;
+  border-radius: 999px !important;
+  padding: 1px 7px !important;
+  min-height: 20px;
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-message-reactions__reaction:hover {
+  background-color: color-mix(in srgb, var(--xt-accent) 24%, transparent) !important;
+}
+html[data-xt-theme] .rcx-message-reactions__reaction--action {
+  background-color: transparent !important;
+  border: 1px dashed color-mix(in srgb, var(--xt-text) 22%, transparent) !important;
+}
+html[data-xt-theme] .rcx-message-reactions__counter {
+  color: var(--xt-text) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+
+/* threads / discussion counters */
+html[data-xt-theme] .rcx-message-metrics__content-item,
+html[data-xt-theme] .rcx-message-metrics__item {
+  color: var(--xt-name) !important;
+  font-weight: 500;
+}
+
+/* ------------------------- composer ------------------------------------- */
+html[data-xt-theme] .rc-message-box {
+  background-color: var(--xt-header) !important;
+  border-top: 1px solid var(--xt-border) !important;
+  padding: 5px 12px 7px !important;
+}
+/* RC 9 draws a frame with its own 1px border + 4px radius around the textarea and
+   a "surface-neutral" toolbar band. We make the frame the single rounded control
+   and flatten the toolbar into it. Covers both the ui-composer markup and the
+   older .rcx-input-box__wrapper one. */
+html[data-xt-theme] .rc-message-box > div:has(.rc-message-box__textarea),
+html[data-xt-theme] .rc-message-box .rcx-input-box__wrapper {
+  background-color: color-mix(in srgb, var(--xt-text) 5%, var(--xt-header)) !important;
+  border: 1px solid transparent !important;
+  border-radius: 16px !important;
+  padding: 2px 2px 3px !important;
+  box-shadow: none !important;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+html[data-xt-theme] .rc-message-box > div:has(.rc-message-box__textarea):focus-within,
+html[data-xt-theme] .rc-message-box .rcx-input-box__wrapper:focus-within {
+  border-color: color-mix(in srgb, var(--xt-accent) 50%, transparent) !important;
+  background-color: color-mix(in srgb, var(--xt-text) 7%, var(--xt-header)) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--xt-accent) 12%, transparent) !important;
+}
+/* the toolbar band inside the frame: no separate background, tighter rhythm */
+html[data-xt-theme] .rc-message-box div:has(> [aria-label*="toolbox"]) {
+  background-color: transparent !important;
+  padding: 5px 1px 1px !important;
+  margin-top: 2px;
+  border-top: 1px solid color-mix(in srgb, var(--xt-border) 85%, transparent) !important;
+  border-radius: 0 0 14px 14px;
+  min-height: 30px;
+}
+html[data-xt-theme] .rc-message-box__textarea,
+html[data-xt-theme] .rc-message-box textarea {
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--xt-text) !important;
+  font-size: 13.5px !important;
+  line-height: 1.45 !important;
+  padding: 4px 9px !important;   /* symmetric so a single line sits centred */
+  min-height: 26px;
+  max-height: 170px;
+  resize: none;
+  box-shadow: none !important;
+}
+html[data-xt-theme] .rc-message-box__textarea::placeholder,
+html[data-xt-theme] .rc-message-box textarea::placeholder {
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rc-message-box .rcx-button--square {
+  border-radius: 50% !important;
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rc-message-box .rcx-button--square:hover {
+  background-color: var(--xt-hover) !important;
+  color: var(--xt-accent) !important;
+}
+html[data-xt-theme] .rc-message-box .rcx-divider {
+  opacity: 0.35;
+}
+/* send button: round accent FAB, like Telegram */
+html[data-xt-theme] .rc-message-box button[title="Send"],
+html[data-xt-theme] .rc-message-box button[aria-label="Send"],
+html[data-xt-theme] .rc-message-box button[aria-label*="ارسال"] {
+  background-color: var(--xt-accent) !important;
+  color: var(--xt-accent-ink) !important;
+  border-radius: 50% !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--xt-accent) 45%, transparent);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+html[data-xt-theme] .rc-message-box button[title="Send"]:hover,
+html[data-xt-theme] .rc-message-box button[aria-label="Send"]:hover,
+html[data-xt-theme] .rc-message-box button[aria-label*="ارسال"]:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--xt-accent) 55%, transparent);
+  color: var(--xt-accent-ink) !important;
+}
+html[data-xt-theme] .rc-message-box button[title="Send"] .rcx-icon,
+html[data-xt-theme] .rc-message-box button[aria-label="Send"] .rcx-icon,
+html[data-xt-theme] .rc-message-box button[aria-label*="ارسال"] .rcx-icon {
+  color: inherit !important;
+  font-size: 22px !important;
+  width: 22px !important;
+  height: 22px !important;
+}
+
+/* composer hint row ("Editing message" + "esc to cancel · enter to save") */
+html[data-xt-theme] [data-xt-hint] {
+  font-size: 11px !important;
+  color: var(--xt-muted) !important;
+  padding: 0 3px 3px !important;
+  min-height: 16px;
+  align-items: center;
+}
+html[data-xt-theme] [data-xt-hint] * {
+  font-size: 11px !important;
+  color: var(--xt-muted) !important;
+}
+
+/* toolbar icons inside the composer: readable, evenly spaced, rounded hover */
+html[data-xt-theme] .rc-message-box div:has(> [aria-label*="toolbox"]) > :first-child {
+  gap: 1px;
+}
+html[data-xt-theme] .rc-message-box div:has(> [aria-label*="toolbox"]) > :first-child button {
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px;
+  border-radius: 7px !important;
+  color: color-mix(in srgb, var(--xt-text) 58%, transparent) !important;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+html[data-xt-theme] .rc-message-box div:has(> [aria-label*="toolbox"]) > :first-child button:hover {
+  color: var(--xt-accent) !important;
+  background-color: var(--xt-hover) !important;
+}
+html[data-xt-theme] .rc-message-box div:has(> [aria-label*="toolbox"]) > :first-child hr {
+  opacity: 0.3;
+  margin-inline: 3px;
+}
+/* "Cancel" next to the primary action: ghost pill instead of a stubby box */
+html[data-xt-theme] .rc-message-box div:has(> [aria-label*="toolbox"]) > :last-child button:not([title="Send"]):not([aria-label="Send"]) {
+  border-radius: 999px !important;
+  height: 26px !important;
+  min-height: 26px;
+  padding: 0 11px !important;
+  font-size: 11.5px !important;
+  border: 1px solid var(--xt-border) !important;
+  background-color: transparent !important;
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rc-message-box div:has(> [aria-label*="toolbox"]) > :last-child button:not([title="Send"]):not([aria-label="Send"]):hover {
+  color: var(--xt-text) !important;
+  border-color: color-mix(in srgb, var(--xt-accent) 45%, transparent) !important;
+}
+
+/* ---- edit mode: one accent ring, and the primary button saves ------------ */
+html[data-xt-theme][data-xt-editing="on"] .rc-message-box > div:has(.rc-message-box__textarea) {
+  border-color: color-mix(in srgb, var(--xt-accent) 42%, transparent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--xt-accent) 10%, transparent) !important;
+}
+html[data-xt-theme][data-xt-editing="on"] .rc-message-box button[title="Send"],
+html[data-xt-theme][data-xt-editing="on"] .rc-message-box button[aria-label="Send"] {
+  position: relative;
+}
+html[data-xt-theme][data-xt-editing="on"] .rc-message-box button[title="Send"] .rcx-icon,
+html[data-xt-theme][data-xt-editing="on"] .rc-message-box button[aria-label="Send"] .rcx-icon {
+  opacity: 0 !important;
+}
+html[data-xt-theme][data-xt-editing="on"] .rc-message-box button[title="Send"]::after,
+html[data-xt-theme][data-xt-editing="on"] .rc-message-box button[aria-label="Send"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 15px;
+  height: 15px;
+  background-color: var(--xt-accent-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 15px 15px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 15px 15px no-repeat;
+}
+
+/* hide Rocket.Chat's composer typing line; chip sits after the last chat row, incoming side */
+html[data-xt-theme] [data-rp-typing] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  border: 0 !important;
+  pointer-events: none !important;
+}
+html[data-xt-theme] .rp-xt-typing {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  align-self: flex-start;
+  gap: 8px;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 2;
+  width: max-content;
+  max-width: min(66%, 420px);
+  margin: 4px 14px 10px calc(14px + var(--xt-avatar, 32px) + 8px);
+  padding: 7px 12px 7px 10px;
+  border-radius: 16px;
+  border-bottom-left-radius: 4px;
+  background: color-mix(in srgb, var(--xt-bubble-in) 92%, var(--xt-text) 8%);
+  border: 1px solid var(--xt-border);
+  box-shadow: var(--xt-shadow);
+  color: var(--xt-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  pointer-events: none;
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+html[data-xt-theme] .rp-xt-typing__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 10px;
+}
+html[data-xt-theme] .rp-xt-typing__dots i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--xt-accent);
+  opacity: 0.35;
+  animation: rp-xt-typing-dot 1.05s ease-in-out infinite;
+}
+html[data-xt-theme] .rp-xt-typing__dots i:nth-child(2) { animation-delay: 0.15s; }
+html[data-xt-theme] .rp-xt-typing__dots i:nth-child(3) { animation-delay: 0.3s; }
+html[data-xt-theme] .rp-xt-typing__text {
+  color: var(--xt-muted);
+}
+@keyframes rp-xt-typing-dot {
+  0%, 80%, 100% { opacity: 0.28; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-xt-theme] .rp-xt-typing__dots i {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
+/* --------------- F. menus, modals, popovers, tooltips ------------------- */
+html[data-xt-theme] .rcx-modal__content,
+html[data-xt-theme] .rcx-modal__inner {
+  background-color: var(--xt-header) !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--xt-border) !important;
+}
+html[data-xt-theme] .rcx-modal__title,
+html[data-xt-theme] .rcx-modal__header h2 {
+  color: var(--xt-text-strong) !important;
+  font-weight: 600 !important;
+}
+html[data-xt-theme] .rcx-menu,
+html[data-xt-theme] .rcx-popover__content,
+html[data-xt-theme] .rcx-option {
+  background-color: var(--xt-header) !important;
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-option--focus,
+html[data-xt-theme] .rcx-option:hover,
+html[data-xt-theme] .rcx-option:focus {
+  background-color: var(--xt-active) !important;
+}
+html[data-xt-theme] .rcx-menu .rcx-option__description-block {
+  color: var(--xt-muted) !important;
+}
+html[data-xt-theme] .rcx-input-box,
+html[data-xt-theme] .rcx-input-box--textarea,
+html[data-xt-theme] .rcx-select,
+html[data-xt-theme] .rcx-input {
+  background-color: color-mix(in srgb, var(--xt-text) 6%, var(--xt-header)) !important;
+  border-color: var(--xt-border) !important;
+  color: var(--xt-text) !important;
+  border-radius: 10px !important;
+}
+html[data-xt-theme] .rcx-tooltip,
+html[data-xt-theme] .rcx-tooltip__inner {
+  background-color: var(--xt-text-strong) !important;
+  color: var(--xt-header) !important;
+  border-radius: 8px !important;
+}
+
+/* search fields (navbar + sidebar) — pill shape */
+html[data-xt-theme] .rcx-sidebar input[type="search"],
+html[data-xt-theme] .rcx-sidebar .rcx-input-box {
+  border-radius: 999px !important;
+}
+
+/* ---------------------- G. scrollbars & polish -------------------------- */
+html[data-xt-theme] ::selection {
+  background: color-mix(in srgb, var(--xt-accent) 38%, transparent);
+  color: var(--xt-text-strong);
+}
+html[data-xt-theme] * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--xt-text) 26%, transparent) transparent;
+}
+html[data-xt-theme] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+html[data-xt-theme] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html[data-xt-theme] ::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--xt-text) 22%, transparent);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+html[data-xt-theme] ::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--xt-text) 34%, transparent);
+}
+html[data-xt-theme] :focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--xt-accent) 70%, transparent) !important;
+  outline-offset: 2px;
+}
+
+/* floating "New messages" bubbles */
+html[data-xt-theme] .rcx-bubble__button--primary {
+  background-color: var(--xt-accent) !important;
+  color: var(--xt-accent-ink) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2) !important;
+  font-weight: 500;
+}
+
+/* ---------------------- H. density & responsive ------------------------- */
+html[data-xt-density="compact"] {
+  --xt-font-size: 12.5px;
+  --xt-avatar: 26px;
+}
+html[data-xt-density="compact"] .rcx-message {
+  margin-bottom: 1px !important;
+  padding: 0 11px !important;
+}
+html[data-xt-density="compact"] .rcx-message > .rcx-message-container:not(.rcx-message-container--left) {
+  padding: 3px 8px 8px !important;
+}
+html[data-xt-density="compact"] .rcx-sidebar-item {
+  min-height: 34px;
+  padding: 2px 8px !important;
+}
+html[data-xt-density="compact"] .rcx-room-header {
+  min-height: 44px !important;
+  height: 44px !important;
+}
+
+@media (max-width: 780px) {
+  html[data-xt-bubbles="on"] .rcx-message > .rcx-message-container:not(.rcx-message-container--left) {
+    max-width: 84%;
+  }
+  html[data-xt-theme] .rcx-room-header {
+    min-height: 48px !important;
+    height: 48px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-xt-theme] * {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+/* ---------------------- floating quick switcher ------------------------- */
+#xt-fab {
+  position: fixed;
+  right: 14px;
+  bottom: 104px;
+  z-index: 2147480000;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(160deg, var(--xt-accent), color-mix(in srgb, var(--xt-accent) 62%, #000));
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+  opacity: 0.55;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+#xt-fab:hover,
+#xt-fab:focus-visible {
+  transform: scale(1.08) rotate(-8deg);
+  opacity: 1;
+}
+#xt-fab svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+body:has(textarea:focus) #xt-fab {
+  opacity: 0.35;
+}

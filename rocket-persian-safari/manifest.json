@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "Rocket Persian",
+  "description": "تقویم شمسی و چیدمان چت برای Rocket.Chat — بدون تغییر سرور.",
+  "version": "2.0.84",
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png",
+    "512": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Rocket Persian",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "48": "assets/icons/icon-48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+  "optional_host_permissions": [
+    "*://*/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "content/*.js",
+        "content/**/*.js",
+        "shared/*.js",
+        "content/styles/midnight-messenger.css",
+        "content/styles/message-bubbles.css",
+        "content/styles/rtl.css",
+        "content/styles/jalali-dates.css",
+        "content/styles/persian-font.css",
+        "content/styles/unread-messages-bar.css",
+        "content/styles/own-message-avatar.css",
+        "content/styles/footer-clock.css",
+        "content/styles/message-copy.css",
+        "content/xt-theme/css/*",
+        "assets/fonts/*"
+      ],
+      "matches": [
+        "*://*/*"
+      ]
+    }
+  ]
+}

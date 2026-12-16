@@ -1,0 +1,92 @@
+/*
+ * Persian UI font on text only — icons keep RocketChat glyph font.
+ * @font-face is injected from persian-font.js (extension URLs). Enabled: html[data-rp-font="true"].
+ */
+
+html[data-rp-font='true'] {
+  --rp-persian-font-stack: 'RocketPersian IranSans', 'RocketPersian UI', Vazirmatn, Tahoma, 'Segoe UI',
+    sans-serif;
+}
+
+/* —— Chat messages (override Fuselage --rcx-font-family-sans) —— */
+html[data-rp-font='true'] .messages-box .rcx-message-body,
+html[data-rp-font='true'] .messages-box .rcx-message-header,
+html[data-rp-font='true'] .thread-list .rcx-message-body,
+html[data-rp-font='true'] .thread-list .rcx-message-header,
+html[data-rp-font='true'] [data-qa-type='message-body'],
+html[data-rp-font='true'] [data-qa-type='system-message-body'],
+html[data-rp-font='true'] .rcx-message-system .rcx-message-body,
+html[data-rp-font='true'] .messages-box .rcx-message-body *:not(.rcx-icon):not(pre):not(code):not(kbd),
+html[data-rp-font='true'] .thread-list .rcx-message-body *:not(.rcx-icon):not(pre):not(code):not(kbd) {
+  font-family: var(--rp-persian-font-stack) !important;
+  font-feature-settings: 'kern' 1;
+}
+
+html[data-rp-font='true'] .rcx-message__time,
+html[data-rp-font='true'] [data-qa-type='message-timestamp'],
+html[data-rp-font='true'] [id$='-time'] {
+  font-family: var(--rp-persian-font-stack) !important;
+}
+
+/* —— Sidebar & headers —— */
+html[data-rp-font='true'] .rcx-sidebar-item__title,
+html[data-rp-font='true'] .rcx-sidebar-item__subtitle,
+html[data-rp-font='true'] .rcx-sidebar-item__message,
+html[data-rp-font='true'] .rcx-room-header__title,
+html[data-rp-font='true'] .rcx-room-header__subtitle,
+html[data-rp-font='true'] .rcx-header__title,
+html[data-rp-font='true'] .rcx-header__subtitle,
+html[data-rp-font='true'] .rcx-vertical-tab__text {
+  font-family: var(--rp-persian-font-stack) !important;
+}
+
+/* —— Composer & inputs —— */
+html[data-rp-font='true'] footer[aria-label='Room composer'] [name='msg'],
+html[data-rp-font='true'] footer[aria-label='Thread composer'] [name='msg'],
+html[data-rp-font='true'] footer[aria-label='Room composer'] [contenteditable='true'],
+html[data-rp-font='true'] footer[aria-label='Thread composer'] [contenteditable='true'],
+html[data-rp-font='true'] .rcx-editor__editor,
+html[data-rp-font='true'] .rcx-input-box__input,
+html[data-rp-font='true'] textarea.rcx-input-box__input,
+html[data-rp-font='true'] input.rcx-input-box__input {
+  font-family: var(--rp-persian-font-stack) !important;
+}
+
+/* —— Dates, modals, misc text —— */
+html[data-rp-font='true'] .rcx-bubble,
+html[data-rp-font='true'] .rp-jalali-date,
+html[data-rp-font='true'] .rcx-modal__title,
+html[data-rp-font='true'] .rcx-modal__description,
+html[data-rp-font='true'] .rcx-popover__title,
+html[data-rp-font='true'] .rcx-option,
+html[data-rp-font='true'] .rcx-dropdown__item,
+html[data-rp-font='true'] .rcx-attachment__title,
+html[data-rp-font='true'] .rcx-attachment__description,
+html[data-rp-font='true'] .rcx-toast-message,
+html[data-rp-font='true'] .rcx-message-metrics__item,
+html[data-rp-font='true'] .rcx-tag,
+html[data-rp-font='true'] .rcx-table__cell {
+  font-family: var(--rp-persian-font-stack) !important;
+}
+
+html[data-rp-font='true'] .rcx-message-body strong,
+html[data-rp-font='true'] .rcx-message-header strong {
+  font-weight: 600;
+}
+
+/* —— Icons: never Persian font —— */
+html[data-rp-font='true'] .rcx-icon,
+html[data-rp-font='true'] .rcx-icon::before,
+html[data-rp-font='true'] [class*='rcx-icon']::before {
+  font-family: RocketChat, Inter, sans-serif !important;
+}
+
+html[data-rp-font='true'] .rcx-button--icon .rcx-icon,
+html[data-rp-font='true'] .rcx-button--icon .rcx-icon::before {
+  font-family: RocketChat, Inter, sans-serif !important;
+}
+
+html[data-rp-font='true'] :where(pre, code, kbd, samp, .rcx-message-body pre, .rcx-message-body code) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace !important;
+}

@@ -1,0 +1,33 @@
+name: Release extensions
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: github-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  pack-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pack Chrome, Firefox, Safari zips
+        run: |
+          chmod +x tools/pack.sh scripts/sync-browser-extensions.sh tools/publish-release.sh
+          bash tools/pack.sh
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: bash tools/publish-release.sh

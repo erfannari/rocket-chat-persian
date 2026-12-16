@@ -1,0 +1,116 @@
+/*
+ * Messenger-style message boxes for Rocket.Chat (Fuselage Message + MessageContainer).
+ * Requires html[data-rp-midnight="true"]. Layout pairs with data-rp-rtl when enabled.
+ */
+
+/* List: stack rows so align-self on messages works */
+html[data-rp-midnight='true'] .messages-box ul.messages-list,
+html[data-rp-midnight='true'] .messages-box [role='list'].messages-list,
+html[data-rp-midnight='true'] div.thread-list ul.thread {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+html[data-rp-midnight='true'] .messages-box .rcx-message[data-qa-type='message'],
+html[data-rp-midnight='true'] .messages-box .rcx-message[aria-roledescription='message'],
+html[data-rp-midnight='true'] .messages-box .rcx-message[data-mid],
+html[data-rp-midnight='true'] .messages-list .rcx-message[data-qa-type='message'],
+html[data-rp-midnight='true'] .messages-list li.rcx-message {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  width: fit-content;
+  max-width: min(80%, 42rem);
+  align-self: flex-start;
+  margin-block: 0.2rem;
+  padding: 0.15rem 0.65rem !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-rp-midnight='true'] .messages-box .rcx-message[data-own='true'],
+html[data-rp-midnight='true'] .messages-list .rcx-message[data-own='true'] {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+  margin-inline-start: auto;
+}
+
+html[data-rp-midnight='true'] .rcx-message[data-sequential='true'],
+html[data-rp-midnight='true'] .rcx-message.rcx-message--sequential {
+  margin-block-start: 0.25rem;
+}
+
+/* —— Bubble shell (modern + legacy DOM) —— */
+html[data-rp-midnight='true'] .messages-box .rcx-message:not(.rcx-message-system) > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-midnight='true'] .messages-list .rcx-message:not(.rcx-message-system) > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-midnight='true'] .thread-list .rcx-message:not(.rcx-message-system) > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-midnight='true'] .messages-box .rcx-message:not(.rcx-message-system) .rcx-item__content,
+html[data-rp-midnight='true'] .messages-list .rcx-message:not(.rcx-message-system) .rcx-item__content {
+  box-sizing: border-box;
+  width: auto !important;
+  max-width: 100%;
+  flex: 0 1 auto !important;
+  background-color: var(--mp-message-other) !important;
+  border: 1px solid color-mix(in srgb, var(--mp-border) 90%, var(--mp-message-other)) !important;
+  border-radius: 0.75rem !important;
+  padding: 0.5rem 0.8rem 0.55rem !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+html[data-rp-midnight='true'] .messages-box .rcx-message[data-own='true']:not(.rcx-message-system) > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-midnight='true'] .messages-list .rcx-message[data-own='true']:not(.rcx-message-system) > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-midnight='true'] .messages-box .rcx-message[data-own='true']:not(.rcx-message-system) .rcx-item__content,
+html[data-rp-midnight='true'] .messages-list .rcx-message[data-own='true']:not(.rcx-message-system) .rcx-item__content {
+  background-color: var(--mp-message-own) !important;
+  border-color: color-mix(in srgb, var(--mp-accent) 38%, var(--mp-message-own)) !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.32),
+    0 0 0 1px color-mix(in srgb, var(--mp-accent) 12%, transparent);
+}
+
+html[data-rp-midnight='true'] .rcx-message[data-sequential='true'] > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-midnight='true'] .rcx-message.rcx-message--sequential > .rcx-message-container:not(.rcx-message-container--left),
+html[data-rp-midnight='true'] .rcx-message[data-sequential='true'] .rcx-item__content,
+html[data-rp-midnight='true'] .rcx-message.rcx-message--sequential .rcx-item__content {
+  margin-block-start: 0.15rem;
+  border-radius: 0.75rem !important;
+}
+
+/* Header + body inside one box */
+html[data-rp-midnight='true'] .rcx-message .rcx-message-header {
+  margin-block-end: 0.2rem;
+  opacity: 0.95;
+}
+
+html[data-rp-midnight='true'] .rcx-message[data-sequential='true'] .rcx-message-header,
+html[data-rp-midnight='true'] .rcx-message.rcx-message--sequential .rcx-message-header {
+  display: none;
+}
+
+html[data-rp-midnight='true'] .rcx-message-body {
+  padding-block: 0 !important;
+}
+
+/* Attachments stay inside the same bubble */
+html[data-rp-midnight='true'] .rcx-message .rcx-attachment,
+html[data-rp-midnight='true'] .rcx-message [data-qa-type='message-attachment'] {
+  margin-block-start: 0.35rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+html[data-rp-midnight='true'] .rcx-message-system,
+html[data-rp-midnight='true'] li.rcx-message-system {
+  align-self: center !important;
+  max-width: 92% !important;
+  margin-inline: auto !important;
+}
+
+html[data-rp-midnight='true'] .rcx-message-system > .rcx-message-container,
+html[data-rp-midnight='true'] .rcx-message-system .rcx-item__content {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}

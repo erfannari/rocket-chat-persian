@@ -1,0 +1,27 @@
+/*
+ * Rocket.Chat often de-emphasises the sender column on outgoing rows; keep the profile photo visible.
+ * Loaded with Lapis Night (midnight messenger).
+ */
+
+html[data-rp-midnight='true'] .messages-box .rcx-message[data-own='true']:not([data-sequential='true']) > .rcx-message-container--left,
+html[data-rp-midnight='true'] .messages-list .rcx-message[data-own='true']:not([data-sequential='true']) > .rcx-message-container--left,
+html[data-rp-midnight='true'] .thread-list .rcx-message[data-own='true']:not([data-sequential='true']) > .rcx-message-container--left {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+html[data-rp-midnight='true'] .messages-box .rcx-message[data-own='true']:not([data-sequential='true']) .rcx-message-container--left .rcx-avatar,
+html[data-rp-midnight='true'] .messages-list .rcx-message[data-own='true']:not([data-sequential='true']) .rcx-message-container--left .rcx-avatar {
+  width: var(--rcx-size-x36, 2.25rem) !important;
+  height: var(--rcx-size-x36, 2.25rem) !important;
+}
+
+html[data-rp-midnight='true'] .messages-box .rcx-message[data-own='true'][data-sequential='true'] > .rcx-message-container--left,
+html[data-rp-midnight='true'] .messages-list .rcx-message[data-own='true'][data-sequential='true'] > .rcx-message-container--left {
+  width: var(--rcx-size-x36, 2.25rem) !important;
+  min-width: var(--rcx-size-x36, 2.25rem) !important;
+}
