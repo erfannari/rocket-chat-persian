@@ -39,22 +39,31 @@ import sys
 
 version, sha, out, changelog_path = sys.argv[1:]
 path = pathlib.Path(changelog_path)
-text = path.read_text(encoding="utf-8").strip() if path.exists() else ""
+text = path.read_text(encoding="utf-8") if path.exists() else ""
 header = f"## {version}"
-if header not in text.splitlines():
-    text = (text + f"\n\n{header}\n\n_برای این نسخه هنوز موردی در changelog نوشته نشده._").strip()
+lines = text.splitlines()
+start = next((i + 1 for i, line in enumerate(lines) if line.strip() == header), None)
+body = []
+if start is not None:
+    for line in lines[start:]:
+        if line.startswith("## "):
+            break
+        body.append(line)
+changes = "\n".join(body).strip()
+if not changes:
+    changes = f"_بخش `{header}` در `docs/changelog/CHANGELOG.md` نیست. برای این نسخه همان بخش را بالای فایل اضافه کنید._"
 
-notes = f"""{text}
+notes = f"""## {version}
+
+{changes}
 
 ## نصب
 
 - **کروم / اج:** `rocket-persian-chrome.zip`
 - **فایرفاکس:** `rocket-persian-firefox.zip`
 - **سافاری:** `rocket-persian-safari.zip`
-- **فهرست تغییرات:** `CHANGELOG.md`
 
 نسخه manifest: `{version}` — commit `{sha}` روی `main`.
-با هر پوش روی `main`، ZIPها و همین متن (کل changelog) روی release `v{version}` به‌روز می‌شوند.
 """
 pathlib.Path(out).write_text(notes, encoding="utf-8")
 print(notes)
