@@ -23,8 +23,13 @@ jobs:
 
       - name: Pack Chrome, Firefox, Safari zips
         run: |
+          sudo apt-get update
+          sudo apt-get install -y zip rsync
           chmod +x tools/pack.sh scripts/sync-browser-extensions.sh tools/publish-release.sh
           bash tools/pack.sh
+          test -s dist/rocket-persian-chrome.zip
+          test -s dist/rocket-persian-firefox.zip
+          test -s dist/rocket-persian-safari.zip
 
       - name: Publish GitHub Release
         env:

@@ -10,17 +10,18 @@
 
 1. `scripts/sync-browser-extensions.sh` — کپی سورس مشترک از کروم به فایرفاکس/سافاری (به‌جز `manifest.json` و `README.md`) و هم‌تراز کردن `version` در مانیفست‌ها.
 2. `tools/pack.sh` — سه ZIP در `dist/` (در git نیست).
-3. `tools/publish-release.sh` — `gh release create` یا `gh release upload` + به‌روزرسانی تگ. متن release همان بخش `## {version}` از `docs/changelog/CHANGELOG.md` است (به‌علاوهٔ لینک ZIPها).
+3. `tools/publish-release.sh` — `gh release create` یا `gh release upload` + به‌روزرسانی تگ. متن release کل `docs/changelog/CHANGELOG.md` است (هر نسخه و تغییرش) به‌علاوهٔ راهنمای ZIP. همان فایل هم با نام `CHANGELOG.md` بین assetها آپلود می‌شود.
 4. `.github/workflows/release.yml` — trigger روی `push` به `main` و `workflow_dispatch`.
 
 ## خروجی در Releases
 
-متن هر release از بخش همان نسخه در `docs/changelog/CHANGELOG.md` ساخته می‌شود. با هر پوش روی `main`، release همان `v{version}` این متن را دوباره می‌نویسد. نسخهٔ جدید (بعد از bump) یک release تازه با changelog خودش می‌گیرد.
+متن هر release کل `docs/changelog/CHANGELOG.md` است تا تغییر هر نسخه در همان صفحه دیده شود. با هر پوش روی `main`، release `v{version}` این متن و ZIPها را دوباره می‌نویسد. نسخهٔ جدید یک release تازه می‌سازد.
 
 - `rocket-persian-chrome.zip`
 - `rocket-persian-firefox.zip`
 - `rocket-persian-safari.zip`
 - همان نام‌ها با پسوند نسخه، مثلاً `rocket-persian-chrome-2.0.29.zip`
+- `CHANGELOG.md`
 
 ## پیش‌نیاز روی GitHub
 

@@ -13,6 +13,7 @@ TAG="v${VERSION}"
 SHORT_SHA="${GITHUB_SHA:0:7}"
 TITLE="راکت‌چت فارسی ${VERSION}"
 
+CHANGELOG="docs/changelog/CHANGELOG.md"
 ASSETS=(
   "dist/rocket-persian-chrome.zip"
   "dist/rocket-persian-firefox.zip"
@@ -20,6 +21,7 @@ ASSETS=(
   "dist/rocket-persian-chrome-${VERSION}.zip"
   "dist/rocket-persian-firefox-${VERSION}.zip"
   "dist/rocket-persian-safari-${VERSION}.zip"
+  "$CHANGELOG"
 )
 
 for asset in "${ASSETS[@]}"; do
@@ -31,39 +33,31 @@ done
 
 NOTES_FILE="$(mktemp)"
 trap 'rm -f "$NOTES_FILE"' EXIT
-python3 - "$VERSION" "$SHORT_SHA" "$NOTES_FILE" <<'PY'
+python3 - "$VERSION" "$SHORT_SHA" "$NOTES_FILE" "$CHANGELOG" <<'PY'
 import pathlib
 import sys
 
-version, sha, out = sys.argv[1:]
-changelog = pathlib.Path("docs/changelog/CHANGELOG.md")
-text = changelog.read_text(encoding="utf-8") if changelog.exists() else ""
+version, sha, out, changelog_path = sys.argv[1:]
+path = pathlib.Path(changelog_path)
+text = path.read_text(encoding="utf-8").strip() if path.exists() else ""
 header = f"## {version}"
-lines = text.splitlines()
-start = next((i + 1 for i, line in enumerate(lines) if line.strip() == header), None)
-body = []
-if start is not None:
-    for line in lines[start:]:
-        if line.startswith("## "):
-            break
-        body.append(line)
-changes = "\n".join(body).strip()
-if not changes:
-    changes = f"_بخش `{header}` در `docs/changelog/CHANGELOG.md` پیدا نشد._"
+if header not in text.splitlines():
+    text = (text + f"\n\n{header}\n\n_برای این نسخه هنوز موردی در changelog نوشته نشده._").strip()
 
-notes = f"""## تغییرات {version}
-
-{changes}
+notes = f"""{text}
 
 ## نصب
 
 - **کروم / اج:** `rocket-persian-chrome.zip`
 - **فایرفاکس:** `rocket-persian-firefox.zip`
 - **سافاری:** `rocket-persian-safari.zip`
+- **فهرست تغییرات:** `CHANGELOG.md`
 
 نسخه manifest: `{version}` — commit `{sha}` روی `main`.
+با هر پوش روی `main`، ZIPها و همین متن (کل changelog) روی release `v{version}` به‌روز می‌شوند.
 """
 pathlib.Path(out).write_text(notes, encoding="utf-8")
+print(notes)
 PY
 
 export GH_TOKEN
@@ -73,13 +67,15 @@ if gh release view "$TAG" >/dev/null 2>&1; then
   gh release upload "$TAG" "${ASSETS[@]}" --clobber
   gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES_FILE" --latest
 else
+  if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+    echo "Removing orphan tag $TAG so the release can be created"
+    git push origin ":refs/tags/${TAG}"
+  fi
   echo "Creating release $TAG"
   gh release create "$TAG" "${ASSETS[@]}" --title "$TITLE" --notes-file "$NOTES_FILE" --latest --target "$GITHUB_SHA"
 fi
 
-git config user.name "github-actions[bot]"
-git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git tag -f "$TAG" "$GITHUB_SHA"
+git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" tag -f "$TAG" "$GITHUB_SHA"
 git push origin "refs/tags/${TAG}" --force
 
 URL="$(gh release view "$TAG" --json url -q .url)"
