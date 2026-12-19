@@ -314,7 +314,7 @@ html[data-xt-theme] {
   --rcx-message-generic-preview-content-background-color: color-mix(in srgb, var(--xt-text) 7%, var(--xt-bubble-in));
   --rcx-message-generic-preview-icon-background-color: color-mix(in srgb, var(--xt-text) 14%, var(--xt-bubble-in));
   --rcx-message-generic-preview-border-color: var(--xt-border);
-  --rcx-message-generic-preview-title-color: var(--xt-accent);
+  --rcx-message-generic-preview-title-color: var(--xt-text);
   --rcx-message-generic-preview-description-color: var(--xt-muted);
   --rcx-message-generic-preview-context-color: var(--xt-muted);
 
@@ -1283,12 +1283,17 @@ html[data-xt-bubbles="on"] .rcx-message-reactions__container {
 html[data-xt-bubbles="on"] .rcx-message-body > div:last-child {
   margin-bottom: 0 !important;
 }
-html[data-xt-bubbles] .rcx-message-body a {
-  color: var(--xt-name) !important;
-  text-decoration: none;
-}
-html[data-xt-bubbles] .rcx-message-body a:hover {
+/* Plain URLs — body text colour; @mentions keep accent styling below */
+html[data-xt-theme] .rcx-message-body a:not(.mention-link):not([data-username]),
+html[data-xt-theme] .rcx-message-body a[href]:not(.mention-link):not([data-username]) {
+  color: inherit !important;
   text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+}
+html[data-xt-theme] .rcx-message-body a:not(.mention-link):not([data-username]):hover {
+  text-decoration: underline;
+  opacity: 0.9;
 }
 html[data-xt-bubbles="on"] .rcx-message-block {
   margin-top: 2px !important;
@@ -1874,8 +1879,14 @@ html[data-xt-theme] .rcx-attachment__inner {
 html[data-xt-theme] .rcx-attachment__title,
 html[data-xt-theme] .rcx-attachment__title a,
 html[data-xt-theme] .rcx-attachment__description,
-html[data-xt-theme] .rcx-attachment a {
-  color: var(--xt-name) !important;
+html[data-xt-theme] .rcx-attachment a:not(.mention-link):not([data-username]) {
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-message[data-own="true"] .rcx-attachment__title,
+html[data-xt-theme] .rcx-message[data-own="true"] .rcx-attachment__title a,
+html[data-xt-theme] .rcx-message[data-own="true"] .rcx-attachment__description,
+html[data-xt-theme] .rcx-message[data-own="true"] .rcx-attachment a:not(.mention-link):not([data-username]) {
+  color: var(--xt-text-own) !important;
 }
 html[data-xt-theme] .rcx-attachment--quote,
 html[data-xt-theme] .rcx-attachment[data-type="quote"] {
@@ -1908,7 +1919,12 @@ html[data-xt-theme] .rcx-message-generic-preview__icon .rcx-icon {
 html[data-xt-theme] .rcx-message-generic-preview__title,
 html[data-xt-theme] .rcx-message-generic-preview__title-link,
 html[data-xt-theme] .rcx-message-generic-preview__title a {
-  color: var(--xt-accent) !important;
+  color: var(--xt-text) !important;
+}
+html[data-xt-theme] .rcx-message[data-own="true"] .rcx-message-generic-preview__title,
+html[data-xt-theme] .rcx-message[data-own="true"] .rcx-message-generic-preview__title-link,
+html[data-xt-theme] .rcx-message[data-own="true"] .rcx-message-generic-preview__title a {
+  color: var(--xt-text-own) !important;
 }
 html[data-xt-theme] .rcx-message-generic-preview__description,
 html[data-xt-theme] .rcx-message-generic-preview__footer {
@@ -1917,6 +1933,9 @@ html[data-xt-theme] .rcx-message-generic-preview__footer {
 html[data-xt-theme] .rcx-message[data-own="true"] .rcx-message-generic-preview__description,
 html[data-xt-theme] .rcx-message[data-own="true"] .rcx-message-generic-preview__footer {
   color: var(--xt-time-own) !important;
+}
+html[data-xt-theme] .rcx-message-generic-preview a {
+  color: inherit !important;
 }
 
 /* Pinned timeline row (RC 9: data-system-message-type="message_pinned").
@@ -2269,27 +2288,38 @@ html[data-xt-theme] .rc-message-box {
 html[data-xt-theme] .rc-message-box > div:has(.rc-message-box__textarea),
 html[data-xt-theme] .rc-message-box .rcx-input-box__wrapper {
   background-color: color-mix(in srgb, var(--xt-text) 5%, var(--xt-header)) !important;
-  border: 1px solid transparent !important;
+  --xt-composer-stroke: color-mix(in srgb, var(--xt-border) 92%, transparent);
+  border: 1px solid var(--xt-composer-stroke) !important;
   border-radius: 16px !important;
   padding: 4px 4px 4px !important;
   box-shadow: none !important;
-  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 html[data-xt-theme] .rc-message-box > div:has(.rc-message-box__textarea):focus-within,
 html[data-xt-theme] .rc-message-box .rcx-input-box__wrapper:focus-within {
-  border-color: color-mix(in srgb, var(--xt-accent) 50%, transparent) !important;
+  --xt-composer-stroke: color-mix(in srgb, var(--xt-accent) 62%, transparent);
+  border-color: var(--xt-composer-stroke) !important;
   background-color: color-mix(in srgb, var(--xt-text) 7%, var(--xt-header)) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--xt-accent) 12%, transparent) !important;
+  box-shadow: none !important;
 }
 /* the toolbar band inside the frame: no separate background, tighter rhythm */
 html[data-xt-theme] .rc-message-box div:has(> [aria-label*="toolbox"]) {
   background-color: transparent !important;
-  padding: 7px 4px 6px !important;
+  padding: 10px 6px 10px !important;
   margin: 3px 0 0 !important;
-  border-top: 1px solid color-mix(in srgb, var(--xt-border) 85%, transparent) !important;
+  border-top: 1px solid var(--xt-composer-stroke, color-mix(in srgb, var(--xt-border) 92%, transparent)) !important;
   border-radius: 0 0 14px 14px;
-  min-height: 38px;
+  min-height: 0;
   align-items: center;
+}
+html[data-xt-theme] .rc-message-box > div:has(.rc-message-box__textarea):focus-within div:has(> [aria-label*="toolbox"]),
+html[data-xt-theme] .rc-message-box .rcx-input-box__wrapper:focus-within div:has(> [aria-label*="toolbox"]) {
+  border-top-color: var(--xt-composer-stroke) !important;
+}
+html[data-xt-theme] .rc-message-box div:has(> [aria-label*="toolbox"]) > :last-child {
+  display: flex !important;
+  align-items: center !important;
+  padding-block: 2px !important;
 }
 html[data-xt-theme] .rc-message-box__textarea,
 html[data-xt-theme] .rc-message-box textarea {
@@ -2312,7 +2342,7 @@ html[data-xt-theme] .rc-message-box .rcx-button--square {
   border-radius: 50% !important;
   color: var(--xt-muted) !important;
 }
-html[data-xt-theme] .rc-message-box .rcx-button--square:hover {
+html[data-xt-theme] .rc-message-box .rcx-button--square:not([title="Send"]):not([aria-label="Send"]):not([aria-label*="ارسال"]):hover {
   background-color: var(--xt-hover) !important;
   color: var(--xt-accent) !important;
 }
@@ -2326,18 +2356,44 @@ html[data-xt-theme] .rc-message-box button[aria-label*="ارسال"] {
   background-color: var(--xt-accent) !important;
   color: var(--xt-accent-ink) !important;
   border-radius: 50% !important;
-  width: 42px !important;
-  height: 42px !important;
-  min-width: 42px;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px;
+  margin-block: 3px !important;
+  flex-shrink: 0;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--xt-accent) 45%, transparent);
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease,
+    filter 140ms ease;
 }
 html[data-xt-theme] .rc-message-box button[title="Send"]:hover,
 html[data-xt-theme] .rc-message-box button[aria-label="Send"]:hover,
 html[data-xt-theme] .rc-message-box button[aria-label*="ارسال"]:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--xt-accent) 55%, transparent);
+  background-color: color-mix(in srgb, var(--xt-accent) 84%, #ffffff) !important;
+  transform: translateY(-2px) scale(1.05);
+  box-shadow:
+    0 6px 18px color-mix(in srgb, var(--xt-accent) 52%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--xt-accent) 24%, transparent);
   color: var(--xt-accent-ink) !important;
+  filter: saturate(1.08);
+}
+html[data-xt-theme] .rc-message-box button[title="Send"]:focus-visible,
+html[data-xt-theme] .rc-message-box button[aria-label="Send"]:focus-visible,
+html[data-xt-theme] .rc-message-box button[aria-label*="ارسال"]:focus-visible {
+  outline: none !important;
+  box-shadow:
+    0 4px 14px color-mix(in srgb, var(--xt-accent) 48%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--xt-accent) 38%, transparent);
+}
+html[data-xt-theme] .rc-message-box button[title="Send"]:active,
+html[data-xt-theme] .rc-message-box button[aria-label="Send"]:active,
+html[data-xt-theme] .rc-message-box button[aria-label*="ارسال"]:active {
+  background-color: color-mix(in srgb, var(--xt-accent) 78%, #000000) !important;
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--xt-accent) 40%, transparent);
+  filter: none;
 }
 html[data-xt-theme] .rc-message-box button[title="Send"] .rcx-icon,
 html[data-xt-theme] .rc-message-box button[aria-label="Send"] .rcx-icon,
@@ -2399,8 +2455,12 @@ html[data-xt-theme] .rc-message-box div:has(> [aria-label*="toolbox"]) > :last-c
 
 /* ---- edit mode: one accent ring, and the primary button saves ------------ */
 html[data-xt-theme][data-xt-editing="on"] .rc-message-box > div:has(.rc-message-box__textarea) {
-  border-color: color-mix(in srgb, var(--xt-accent) 42%, transparent) !important;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--xt-accent) 10%, transparent) !important;
+  --xt-composer-stroke: color-mix(in srgb, var(--xt-accent) 62%, transparent);
+  border-color: var(--xt-composer-stroke) !important;
+  box-shadow: none !important;
+}
+html[data-xt-theme][data-xt-editing="on"] .rc-message-box > div:has(.rc-message-box__textarea) div:has(> [aria-label*="toolbox"]) {
+  border-top-color: var(--xt-composer-stroke) !important;
 }
 html[data-xt-theme][data-xt-editing="on"] .rc-message-box button[title="Send"],
 html[data-xt-theme][data-xt-editing="on"] .rc-message-box button[aria-label="Send"] {

@@ -241,8 +241,8 @@ html[data-rp-rtl='true'] footer[aria-label='Thread composer'] .js-input-message:
   direction: rtl;
 }
 
-/* Composer toolbar: separator line + larger send (with or without xt theme) */
-html[data-rp-rtl='true'] .rc-message-box div:has(> [aria-label*='toolbox']) {
+/* Composer toolbar: separator line + larger send (midnight theme only; xt theme owns strokes) */
+html[data-rp-rtl='true']:not([data-xt-theme]) .rc-message-box div:has(> [aria-label*='toolbox']) {
   border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
   margin-top: 4px;
   padding-top: 5px !important;
