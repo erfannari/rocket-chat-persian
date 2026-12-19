@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Rocket Persian",
   "description": "تقویم شمسی و چیدمان چت برای Rocket.Chat — بدون تغییر سرور.",
-  "version": "2.0.84",
+  "version": "2.0.85",
   "icons": {
     "16": "assets/icons/icon-16.png",
     "48": "assets/icons/icon-48.png",

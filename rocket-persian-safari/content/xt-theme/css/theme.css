@@ -2298,8 +2298,8 @@ html[data-xt-theme] .rc-message-box textarea {
   color: var(--xt-text) !important;
   font-size: 13.5px !important;
   line-height: 1.45 !important;
-  padding: 4px 9px !important;   /* symmetric so a single line sits centred */
-  min-height: 26px;
+  padding: 7px 10px !important;   /* symmetric so a single line sits centred */
+  min-height: 32px;
   max-height: 170px;
   resize: none;
   box-shadow: none !important;

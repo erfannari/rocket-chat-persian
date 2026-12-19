@@ -2284,12 +2284,12 @@ html[data-xt-theme] .rc-message-box .rcx-input-box__wrapper:focus-within {
 /* the toolbar band inside the frame: no separate background, tighter rhythm */
 html[data-xt-theme] .rc-message-box div:has(> [aria-label*="toolbox"]) {
   background-color: transparent !important;
-  padding: 5px 1px 0 !important;
-  margin: 2px 0 0 !important;
+  padding: 7px 4px 6px !important;
+  margin: 3px 0 0 !important;
   border-top: 1px solid color-mix(in srgb, var(--xt-border) 85%, transparent) !important;
   border-radius: 0 0 14px 14px;
-  min-height: 0;
-  align-items: flex-end;
+  min-height: 38px;
+  align-items: center;
 }
 html[data-xt-theme] .rc-message-box__textarea,
 html[data-xt-theme] .rc-message-box textarea {
@@ -2298,8 +2298,8 @@ html[data-xt-theme] .rc-message-box textarea {
   color: var(--xt-text) !important;
   font-size: 13.5px !important;
   line-height: 1.45 !important;
-  padding: 4px 9px !important;   /* symmetric so a single line sits centred */
-  min-height: 26px;
+  padding: 7px 10px !important;   /* symmetric so a single line sits centred */
+  min-height: 32px;
   max-height: 170px;
   resize: none;
   box-shadow: none !important;
