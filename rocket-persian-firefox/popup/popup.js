@@ -1,5 +1,5 @@
 import { EXTENSION_VERSION, MESSAGE_TYPES } from '../shared/constants.js';
-import { ensureTabReady, registerSiteModule } from '../shared/inject-content.js';
+import { ensureTabReady, probeTabConnection, registerSiteModule } from '../shared/inject-content.js';
 import { loadSettings, saveSettings } from '../shared/settings.js';
 import { initThemePanel } from './popup-theme-settings.js';
 
@@ -36,12 +36,14 @@ async function init() {
   const settings = await loadSettings();
   applySettingsToUi(settings);
 
-  const context = await waitForTabContext(tab);
+  const context = await evaluateTabContext(tab);
   updateContextUi(context);
 
   bindToggles();
   await initThemePanel();
   els.enableBtn?.addEventListener('click', () => enableOnCurrentOrigin().catch(console.error));
+
+  void refreshContextWhenReady(tab, settings);
 }
 
 function applySettingsToUi(settings) {
@@ -79,6 +81,14 @@ function bindToggles() {
 
   const onMasterChange = async () => {
     const settings = await saveSettings({ extensionEnabled: els.toggleExtension.checked });
+    applySettingsToUi(settings);
+    if (!settings.extensionEnabled) {
+      setStatus('افزونه خاموش', 'inactive');
+      els.footerStatus.textContent = 'خاموش';
+    } else {
+      setStatus('در حال راه‌اندازی…', 'active');
+      els.footerStatus.textContent = 'در حال اتصال';
+    }
     await broadcast(settings);
     await reloadActiveTabForMasterToggle();
   };
@@ -252,17 +262,26 @@ async function finishOriginEnable({ tab, url, pattern, request }) {
 
 /**
  * @param {chrome.tabs.Tab | undefined} tab
+ * @param {import('../shared/settings.js').FeatureSettings} settings
  */
-async function waitForTabContext(tab) {
-  let context = await evaluateTabContext(tab);
-  if (context.rocketChat === true && !context.injected) {
-    for (let i = 0; i < 6; i++) {
-      await new Promise((r) => setTimeout(r, 350));
-      context = await evaluateTabContext(tab);
-      if (context.injected) break;
-    }
+async function refreshContextWhenReady(tab, settings) {
+  if (!tab?.id || !tab.url || !settings.extensionEnabled) return;
+
+  let origin;
+  try {
+    origin = new URL(tab.url).origin;
+  } catch {
+    return;
   }
-  return context;
+
+  const pattern = `${origin}/*`;
+  if (!(await chrome.permissions.contains({ origins: [pattern] }))) return;
+
+  const ready = await ensureTabReady(tab.id, origin);
+  if (!ready) return;
+
+  const context = await evaluateTabContext(tab);
+  updateContextUi(context);
 }
 
 /**
@@ -308,17 +327,23 @@ async function evaluateTabContext(tab) {
     });
     const rocketChat = Boolean(result?.result?.rocketChat);
     if (rocketChat) {
-      const injected = await ensureContentScriptConnected(tab);
-      return { rocketChat: true, injected, canEnable: true };
+      let origin;
+      try {
+        origin = new URL(tab.url).origin;
+      } catch {
+        return { rocketChat: true, injected: false, ready: false, canEnable: true };
+      }
+      const { attached, ready } = await probeTabConnection(tab.id, origin);
+      return { rocketChat: true, injected: attached, ready, canEnable: true };
     }
-    return { rocketChat: false, injected: false, canEnable: true };
+    return { rocketChat: false, injected: false, ready: false, canEnable: true };
   } catch {
     return { rocketChat: false, injected: false, canEnable: true };
   }
 }
 
 /**
- * @param {{ rocketChat: boolean | null, injected: boolean, canEnable: boolean }} context
+ * @param {{ rocketChat: boolean | null, injected: boolean, ready?: boolean, canEnable: boolean }} context
  */
 function updateContextUi(context) {
   if (context.rocketChat === false) {
@@ -348,6 +373,9 @@ function updateContextUi(context) {
     if (!els.toggleExtension?.checked) {
       setStatus('افزونه خاموش', 'inactive');
       els.footerStatus.textContent = 'خاموش';
+    } else if (context.ready === false) {
+      setStatus('Rocket.Chat شناسایی شد — در حال بارگذاری افزونه', 'active');
+      els.footerStatus.textContent = 'در حال اتصال';
     } else {
       setStatus('فعال روی این گفتگو', 'active');
       els.footerStatus.textContent = 'فعال';

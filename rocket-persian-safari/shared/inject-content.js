@@ -129,6 +129,43 @@ function isPongAttached(pong) {
   return pong?.type === MESSAGE_TYPES.PONG && Boolean(pong.attached);
 }
 
+/**
+ * Fast check for popup UI — does not block on full bootstrap like {@link ensureTabReady}.
+ * @returns {Promise<{ attached: boolean, ready: boolean }>}
+ */
+export async function probeTabConnection(tabId, origin) {
+  const empty = { attached: false, ready: false };
+  if (!tabId || !origin) return empty;
+
+  let pong = await pingTab(tabId);
+  if (isPongReady(pong) || isPongAttached(pong)) {
+    return { attached: true, ready: isPongReady(pong) };
+  }
+
+  await registerSiteModule(origin);
+
+  pong = await pingTab(tabId);
+  if (isPongReady(pong) || isPongAttached(pong)) {
+    return { attached: true, ready: isPongReady(pong) };
+  }
+
+  try {
+    await injectLoader(tabId);
+  } catch {
+    return empty;
+  }
+
+  for (let i = 0; i < 6; i++) {
+    await new Promise((r) => setTimeout(r, 100 + i * 80));
+    pong = await pingTab(tabId);
+    if (isPongReady(pong) || isPongAttached(pong)) {
+      return { attached: true, ready: isPongReady(pong) };
+    }
+  }
+
+  return { attached: isPongAttached(pong), ready: isPongReady(pong) };
+}
+
 export async function ensureTabReady(tabId, origin) {
   let pong = await pingTab(tabId);
   if (isPongReady(pong)) return true;

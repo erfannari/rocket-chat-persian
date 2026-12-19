@@ -82,7 +82,12 @@ function listenForUpdates() {
       return true;
     }
     if (message?.type === MESSAGE_TYPES.PING) {
-      sendResponse({ type: MESSAGE_TYPES.PONG, initialized, rocketChat: detectRocketChat() });
+      sendResponse({
+        type: MESSAGE_TYPES.PONG,
+        initialized: Boolean(globalThis.__rocketPersianReady),
+        attached: true,
+        rocketChat: detectRocketChat(),
+      });
       return true;
     }
     return false;
