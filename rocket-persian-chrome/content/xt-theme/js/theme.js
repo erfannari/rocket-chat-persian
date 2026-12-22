@@ -16,6 +16,7 @@
     accent: '',            // '' = theme default
     bubbles: true,
     wall: 'none',
+    wallImage: '',
     density: 'cozy',
     fontSize: 13.5,
     radius: 12,
@@ -32,6 +33,11 @@
   const LS_KEY = 'xt-settings';
 
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+  const WALL_IMAGE_VARS = ['--xt-wall-image', '--xt-wall-size', '--xt-wall-repeat', '--xt-wall-pos'];
+
+  const isWallImageDataUrl = (value) =>
+    typeof value === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(value.trim());
 
   /* ----------------------------- colour maths ---------------------------- */
   const hex2rgb = (hex) => {
@@ -91,7 +97,9 @@
       html.removeAttribute('data-xt-theme');
       html.removeAttribute('data-xt-bubbles');
       html.removeAttribute('data-xt-wall');
+      html.removeAttribute('data-xt-wall-custom');
       html.removeAttribute('data-xt-density');
+      WALL_IMAGE_VARS.forEach((k) => html.style.removeProperty(k));
       html.removeAttribute('data-xt-clean');
       html.removeAttribute('data-xt-avatars');
       return;
@@ -117,6 +125,17 @@
       '--sidebar-width': `${clamp((Number(s.sidebarWidth) || 272) - (compact ? 24 : 0), 200, 420)}px`,
     };
 
+    const wallImage = isWallImageDataUrl(s.wallImage) ? s.wallImage.trim() : '';
+    if (wallImage) {
+      html.setAttribute('data-xt-wall-custom', 'on');
+      vars['--xt-wall-image'] = `url("${wallImage.replace(/"/g, '%22')}")`;
+      vars['--xt-wall-size'] = 'cover';
+      vars['--xt-wall-repeat'] = 'no-repeat';
+      vars['--xt-wall-pos'] = 'center center';
+    } else {
+      html.removeAttribute('data-xt-wall-custom');
+    }
+
     if (s.accent && /^#?[0-9a-f]{3,8}$/i.test(String(s.accent).trim())) {
       const accent = s.accent.startsWith('#') ? s.accent : `#${s.accent}`;
       const dark = isDarkTheme(s.theme);
@@ -131,6 +150,9 @@
     const ACCENT_VARS = ['--xt-accent', '--xt-accent-ink', '--xt-name', '--xt-bubble-own', '--xt-time-own'];
     Object.entries(vars).forEach(([k, v]) => html.style.setProperty(k, v));
     ACCENT_VARS.forEach((k) => {
+      if (!(k in vars)) html.style.removeProperty(k);
+    });
+    WALL_IMAGE_VARS.forEach((k) => {
       if (!(k in vars)) html.style.removeProperty(k);
     });
   };

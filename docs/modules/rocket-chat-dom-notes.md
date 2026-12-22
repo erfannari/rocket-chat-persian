@@ -78,8 +78,10 @@ Key facts:
   `gap` push continuation bubbles 20-24 px right of the group's first bubble.
 * The bubble is `.rcx-message-container` **without** the `--left` modifier. There are two elements
   with `.rcx-message-container` per message — always exclude `--left`.
-* The timestamp lives in the header, *above* the body in DOM order. It is re-positioned with
-  `position: absolute` into the bubble's bottom-right; the bubble reserves `padding-bottom: 16px`.
+* Clock is cloned into `.rp-xt-bubble-meta` (bottom-right, in-flow). Seen ticks (`check` /
+  `check-double` / `.rcx-message-status-indicator`) stay in the Rocket.Chat node, tagged
+  `rp-xt-seen-ticks`, and are pinned to the **top-right** of the bubble with extra padding so they
+  do not cover the sender name.
   Visible clock text (and the same node's `title`) is rewritten to 24-hour (`14:09`, not `2:09 PM`)
   in `clock-24h.js` without moving the node. Source: `rocket-persian-chrome/content/features/clock-24h.js`
 * Every message must keep `min-width` (84 px incoming, 108 px outgoing) or the absolutely
@@ -212,6 +214,20 @@ on its own observer plus a 120ms poll so it does not wait for the bidi message s
 `.rp-xt-typing` itself or the chip's own "is typing" text gets clipped.
 
 Source: `rocket-persian-chrome/content/xt-theme/js/theme-runtime.js`
+
+## 8e. Custom chat wallpaper
+
+A photo wallpaper is stored in `chrome.storage.local.xtWallImage` (JPEG data URL, not inside `xt`).
+The overlay `#rp-xt-chat-wall` is a canvas inside `.messages-box` (`z-index: -1`).
+
+The extension popup cannot own `<input type="file">`: when the OS picker opens, Chrome destroys the
+popup and the file is never saved. That is why a separate `wall-picker` window used to exist.
+The picker now runs in the Rocket.Chat tab (`pickChatWallImage` / `__xtPickChatWallImage`) so the
+page stays alive, with no extra Chrome window. Settings → انتخاب از دستگاه injects that click into
+the active tab.
+
+Source: `rocket-persian-chrome/content/features/chat-wall.js`,
+`rocket-persian-chrome/popup/popup-theme-settings.js`
 
 ## 9. Rebuilding after a Rocket.Chat upgrade
 

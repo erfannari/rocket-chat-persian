@@ -397,7 +397,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       return;
     }
 
-    if (message?.type === MESSAGE_TYPES.XT_SETTINGS_UPDATED && message.xt) {
+    if (message?.type === MESSAGE_TYPES.XT_SETTINGS_UPDATED) {
       const tabs = await chrome.tabs.query({});
       await Promise.all(
         tabs.map(async (tab) => {
@@ -405,7 +405,6 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
           try {
             await chrome.tabs.sendMessage(tab.id, {
               type: MESSAGE_TYPES.XT_SETTINGS_UPDATED,
-              xt: message.xt,
             });
           } catch {
             /* no content script */

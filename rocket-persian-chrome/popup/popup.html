@@ -87,9 +87,14 @@
           </label>
         </div>
 
+        <div class="subsection subsection--design-style">
+          <h3 class="subsection-title">سبک طراحی</h3>
+          <div class="design-style-grid" id="theme-design-styles"></div>
+        </div>
+
         <div id="theme-body" class="theme-body">
           <div class="subsection">
-            <h3 class="subsection-title">پالت رنگ</h3>
+            <h3 class="subsection-title">تم رنگی</h3>
             <div class="theme-grid" id="theme-themes"></div>
           </div>
 
@@ -120,6 +125,14 @@
                 <button type="button" data-v="gradient">درخشش</button>
                 <button type="button" data-v="bubbles">شکل</button>
               </div>
+            </div>
+            <div class="theme-row theme-row--stack wall-image-row">
+              <span class="theme-label">تصویر پس‌زمینه</span>
+              <div class="wall-image-actions">
+                <button type="button" class="btn-ghost" id="theme-wall-image-pick">انتخاب از دستگاه</button>
+                <button type="button" class="btn-ghost" id="theme-wall-image-remove" hidden>حذف تصویر</button>
+              </div>
+              <img id="theme-wall-image-preview" class="wall-image-preview" alt="" hidden />
             </div>
             <div class="theme-row theme-row--stack">
               <span class="theme-label">فشردگی</span>

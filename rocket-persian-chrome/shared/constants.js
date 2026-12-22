@@ -1,10 +1,13 @@
 /**
  * Shared constants for Rocket Persian extension.
  */
-export const EXTENSION_VERSION = '2.0.84';
+export const EXTENSION_VERSION = '2.1.3';
 
 /** Rocket theme settings blob in `chrome.storage.local.xt`. */
 export const XT_STORAGE_KEY = 'xt';
+
+/** Custom chat wallpaper (data URL) — stored separately from `xt` (size). */
+export const XT_WALL_IMAGE_KEY = 'xtWallImage';
 
 export const STORAGE_KEYS = {
   extensionEnabled: 'extensionEnabled',
@@ -30,6 +33,7 @@ export const MESSAGE_TYPES = {
   PING: 'ROCKET_PERSIAN_PING',
   PONG: 'ROCKET_PERSIAN_PONG',
   XT_SETTINGS_UPDATED: 'ROCKET_PERSIAN_XT_SETTINGS_UPDATED',
+  PICK_CHAT_WALL_IMAGE: 'ROCKET_PERSIAN_PICK_CHAT_WALL_IMAGE',
 };
 
 export const DOM_ATTR = {
@@ -63,5 +67,6 @@ export const STYLE_IDS = {
   ownMessageAvatar: 'rocket-persian-own-message-avatar-styles',
   xtFonts: 'rocket-persian-theme-fonts',
   xtTheme: 'rocket-persian-xt-theme',
+  xtDesignGlass: 'rocket-persian-xt-design-glass',
   xtScript: 'rocket-persian-theme-script',
 };

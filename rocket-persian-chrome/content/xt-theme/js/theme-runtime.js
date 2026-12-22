@@ -1,14 +1,19 @@
 /** XT theme runtime — ES module for the extension content script (no eval). */
 
+import { XT_WALL_IMAGE_KEY } from '../../../shared/constants.js';
+import { normalizeDesignStyle } from '../../../shared/design-styles.js';
+
 const THEMES = ['telegram-day', 'sand', 'pearl', 'telegram-night', 'midnight', 'ocean'];
 const WALLS = ['none', 'dots', 'gradient', 'bubbles'];
 
 const DEFAULTS = {
   enabled: true,
+  designStyle: 'classic',
   theme: 'telegram-night',
   accent: '',            // '' = theme default
   bubbles: true,
   wall: 'none',
+  wallImage: '',
   density: 'cozy',
   fontSize: 13.5,
   radius: 12,
@@ -25,6 +30,32 @@ const hasChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.stor
 const LS_KEY = 'xt-settings';
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+const WALL_IMAGE_VARS = ['--xt-wall-image', '--xt-wall-size', '--xt-wall-repeat', '--xt-wall-pos'];
+
+const isWallImageDataUrl = (value) =>
+  typeof value === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(value.trim());
+
+let wallImageObjectUrl = '';
+
+const dataUrlToBlob = (dataUrl) => {
+  const [header, b64] = dataUrl.split(',');
+  if (!b64) throw new Error('data url');
+  const mime = header.match(/data:([^;]+)/i)?.[1] || 'image/jpeg';
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+};
+
+const revokeWallImageObjectUrl = () => {
+  if (wallImageObjectUrl) {
+    URL.revokeObjectURL(wallImageObjectUrl);
+    wallImageObjectUrl = '';
+  }
+};
+
+const WALL_EL_ID = 'rp-xt-chat-wall';
 
 /* ----------------------------- colour maths ---------------------------- */
 const hex2rgb = (hex) => {
@@ -61,15 +92,27 @@ const readSync = () => {
   }
 };
 
+const mergeXtRecord = (record) => {
+  const raw = (record && record.xt) || readSync();
+  const wallFromKey = record && record[XT_WALL_IMAGE_KEY];
+  const wallImage =
+    typeof wallFromKey === 'string' && wallFromKey
+      ? wallFromKey
+      : typeof raw.wallImage === 'string'
+        ? raw.wallImage
+        : '';
+  return { ...raw, wallImage };
+};
+
 /** Calls back with the RAW stored settings object (may be empty). */
 const load = (cb) => {
-  const wrap = (r) => cb((r && r.xt) || {});
+  const wrap = (r) => cb(mergeXtRecord(r));
   if (hasExt) {
-    browser.storage.local.get(['xt']).then(wrap, () => cb(readSync()));
+    browser.storage.local.get(['xt', XT_WALL_IMAGE_KEY]).then(wrap, () => cb(mergeXtRecord({})));
   } else if (hasChrome) {
-    chrome.storage.local.get(['xt'], wrap);
+    chrome.storage.local.get(['xt', XT_WALL_IMAGE_KEY], wrap);
   } else {
-    cb(readSync());
+    cb(mergeXtRecord({}));
   }
 };
 
@@ -84,16 +127,24 @@ const apply = (s) => {
     html.removeAttribute('data-xt-theme');
     html.removeAttribute('data-xt-bubbles');
     html.removeAttribute('data-xt-wall');
+    html.removeAttribute('data-xt-wall-custom');
     html.removeAttribute('data-xt-density');
+    WALL_IMAGE_VARS.forEach((k) => html.style.removeProperty(k));
+    html.style.removeProperty('--xt-wall');
+    revokeWallImageObjectUrl();
+    document.getElementById(WALL_EL_ID)?.remove();
     html.removeAttribute('data-xt-clean');
     html.removeAttribute('data-xt-avatars');
     html.removeAttribute('data-xt-route');
+    html.removeAttribute('data-xt-design-style');
     return;
   }
 
+  const designStyle = normalizeDesignStyle(s.designStyle);
+  html.setAttribute('data-xt-design-style', designStyle);
+
   html.setAttribute('data-xt-theme', THEMES.includes(s.theme) ? s.theme : DEFAULTS.theme);
   html.setAttribute('data-xt-bubbles', s.bubbles ? 'on' : 'off');
-  html.setAttribute('data-xt-wall', WALLS.includes(s.wall) ? s.wall : 'none');
   html.setAttribute('data-xt-density', s.density === 'compact' ? 'compact' : 'cozy');
   html.setAttribute('data-xt-clean', s.clean ? 'on' : 'off');
   html.setAttribute('data-xt-avatars', s.roundAvatars !== false ? 'round' : 'square');
@@ -111,6 +162,17 @@ const apply = (s) => {
     '--sidebar-width': `${clamp((Number(s.sidebarWidth) || 272) - (compact ? 24 : 0), 200, 420)}px`,
   };
 
+  const wallImage = isWallImageDataUrl(s.wallImage) ? s.wallImage.trim() : '';
+  if (wallImage) {
+    html.setAttribute('data-xt-wall', 'none');
+    html.setAttribute('data-xt-wall-custom', 'on');
+  } else {
+    revokeWallImageObjectUrl();
+    html.removeAttribute('data-xt-wall-custom');
+    html.setAttribute('data-xt-wall', WALLS.includes(s.wall) ? s.wall : 'none');
+    document.getElementById(WALL_EL_ID)?.remove();
+  }
+
   if (s.accent && /^#?[0-9a-f]{3,8}$/i.test(String(s.accent).trim())) {
     const accent = s.accent.startsWith('#') ? s.accent : `#${s.accent}`;
     const dark = isDarkTheme(s.theme);
@@ -125,6 +187,9 @@ const apply = (s) => {
   const ACCENT_VARS = ['--xt-accent', '--xt-accent-ink', '--xt-name', '--xt-bubble-own', '--xt-time-own'];
   Object.entries(vars).forEach(([k, v]) => html.style.setProperty(k, v));
   ACCENT_VARS.forEach((k) => {
+    if (!(k in vars)) html.style.removeProperty(k);
+  });
+  WALL_IMAGE_VARS.forEach((k) => {
     if (!(k in vars)) html.style.removeProperty(k);
   });
   syncXtRoute();
@@ -241,18 +306,22 @@ const mountFab = (on, settings) => {
 };
 
 const save = (s) => {
+  const wallImage = isWallImageDataUrl(s.wallImage) ? s.wallImage.trim() : '';
+  const xtBlob = { ...s, wallImage: '' };
   try {
-    window.localStorage.setItem(LS_KEY, JSON.stringify(s));
+    window.localStorage.setItem(LS_KEY, JSON.stringify({ ...xtBlob, wallImage }));
   } catch (e) {
     /* ignore */
   }
-  if (hasExt) browser.storage.local.set({ xt: s });
-  else if (hasChrome) chrome.storage.local.set({ xt: s });
+  const payload = { xt: xtBlob };
+  payload[XT_WALL_IMAGE_KEY] = wallImage;
+  if (hasExt) browser.storage.local.set(payload);
+  else if (hasChrome) chrome.storage.local.set(payload);
 };
 
 /* --------------------------------- boot -------------------------------- */
 const paint = (s) => {
-  apply(s);
+  apply({ ...s, designStyle: normalizeDesignStyle(s.designStyle) });
   mountFab(s.enabled && s.fab, s);
 };
 
@@ -288,21 +357,16 @@ const start = () => {
   });
 
   // live updates from the popup
-  if (hasExt) {
-    browser.storage.onChanged.addListener((changes, area) => {
-      if (area === 'local' && changes.xt) {
-        current = { ...DEFAULTS, ...(changes.xt.newValue || {}) };
-        paint(current);
-      }
+  const onStorageXt = (changes, area) => {
+    if (area !== 'local') return;
+    if (!changes.xt && !changes[XT_WALL_IMAGE_KEY]) return;
+    load((raw) => {
+      current = { ...DEFAULTS, ...raw, designStyle: normalizeDesignStyle(raw.designStyle) };
+      paint(current);
     });
-  } else if (hasChrome) {
-    chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'local' && changes.xt) {
-        current = { ...DEFAULTS, ...(changes.xt.newValue || {}) };
-        paint(current);
-      }
-    });
-  }
+  };
+  if (hasExt) browser.storage.onChanged.addListener(onStorageXt);
+  else if (hasChrome) chrome.storage.onChanged.addListener(onStorageXt);
   window.addEventListener('storage', (e) => {
     if (e.key === LS_KEY) {
       current = readSync();
@@ -314,6 +378,9 @@ const start = () => {
   const mo = new MutationObserver(() => {
     if (current.enabled && current.fab && !document.getElementById(FAB_ID)) {
       mountFab(true, current);
+    }
+    if (current.enabled && isWallImageDataUrl(current.wallImage) && typeof globalThis.__xtMountChatWall === 'function') {
+      globalThis.__xtMountChatWall(current.wallImage.trim());
     }
   });
   if (document.documentElement instanceof Node) {
@@ -568,7 +635,7 @@ const bidi = {
 
 
 const syncPaint = (raw) => {
-  const s = { ...DEFAULTS, ...raw };
+  const s = { ...DEFAULTS, ...raw, designStyle: normalizeDesignStyle(raw?.designStyle) };
   current = s;
   try {
     window.localStorage.setItem(LS_KEY, JSON.stringify(s));

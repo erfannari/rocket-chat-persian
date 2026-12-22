@@ -2,14 +2,18 @@
  * بخش تم راکت — ذخیره در chrome.storage.local.xt
  */
 
-import { MESSAGE_TYPES } from '../shared/constants.js';
+import { MESSAGE_TYPES, XT_WALL_IMAGE_KEY } from '../shared/constants.js';
+import { DESIGN_STYLES, normalizeDesignStyle } from '../shared/design-styles.js';
+import { isWallImageDataUrl } from '../shared/wall-image.js';
 
 const XT_DEFAULTS = {
   enabled: false,
+  designStyle: 'classic',
   theme: 'telegram-night',
   accent: '',
   bubbles: true,
   wall: 'none',
+  wallImage: '',
   density: 'cozy',
   fontSize: 13.5,
   radius: 12,
@@ -37,13 +41,31 @@ const ACCENTS = ['', '#3390ec', '#5288c1', '#8b5cf6', '#16a3a8', '#e5484d', '#f5
 /** @type {typeof XT_DEFAULTS} */
 let xtState = { ...XT_DEFAULTS };
 
+/** Active tab when the popup opened — used so file-pick executeScript stays in the click gesture. */
+let activeTabId = null;
+
 /**
  * @returns {Promise<void>}
  */
 export async function initThemePanel() {
-  const stored = await chrome.storage.local.get(['xt']);
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    activeTabId = tab?.id ?? null;
+  } catch {
+    activeTabId = null;
+  }
+  const stored = await chrome.storage.local.get(['xt', XT_WALL_IMAGE_KEY]);
   const raw = stored.xt || {};
-  xtState = { ...XT_DEFAULTS, ...raw };
+  xtState = {
+    ...XT_DEFAULTS,
+    ...raw,
+    designStyle: normalizeDesignStyle(raw.designStyle),
+    wallImage: typeof stored[XT_WALL_IMAGE_KEY] === 'string' ? stored[XT_WALL_IMAGE_KEY] : raw.wallImage || '',
+  };
+
+  if (isWallImageDataUrl(xtState.wallImage) && !stored[XT_WALL_IMAGE_KEY]) {
+    await persistXt();
+  }
 
   if (raw.__ver !== 2) {
     xtState = {
@@ -59,20 +81,42 @@ export async function initThemePanel() {
     await persistXt();
   }
 
+  buildDesignStyleCards();
   buildThemeCards();
   buildAccentSwatches();
   bindThemeControls();
   paintThemeUi();
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || !changes.xt?.newValue) return;
-    xtState = { ...XT_DEFAULTS, ...changes.xt.newValue };
-    paintThemeUi();
+    if (area !== 'local') return;
+    if (!changes.xt?.newValue && changes[XT_WALL_IMAGE_KEY] === undefined) return;
+    const base = changes.xt?.newValue ? { ...XT_DEFAULTS, ...changes.xt.newValue } : { ...xtState };
+    void chrome.storage.local.get([XT_WALL_IMAGE_KEY]).then((imgStore) => {
+      xtState = {
+        ...base,
+        designStyle: normalizeDesignStyle(base.designStyle),
+        wallImage:
+          typeof imgStore[XT_WALL_IMAGE_KEY] === 'string'
+            ? imgStore[XT_WALL_IMAGE_KEY]
+            : base.wallImage || '',
+      };
+      paintThemeUi();
+    });
   });
 }
 
 async function persistXt() {
-  await chrome.storage.local.set({ xt: xtState });
+  const { wallImage, ...xtBlob } = xtState;
+  const payload = { xt: { ...xtBlob, wallImage: '' } };
+  payload[XT_WALL_IMAGE_KEY] = isWallImageDataUrl(wallImage) ? wallImage.trim() : '';
+  try {
+    await chrome.storage.local.set(payload);
+  } catch {
+    window.alert('تصویر پس‌زمینه ذخیره نشد (حجم زیاد). عکس کوچک‌تری انتخاب کنید.');
+    xtState = { ...xtState, wallImage: '' };
+    payload[XT_WALL_IMAGE_KEY] = '';
+    await chrome.storage.local.set(payload);
+  }
 }
 
 function themeColor(id) {
@@ -88,25 +132,51 @@ function themeColor(id) {
 }
 
 async function notifyXtOnActiveTab() {
+  /** Content scripts reload full theme state from storage (wall image is too large to message). */
   try {
-    await chrome.runtime.sendMessage({
-      type: MESSAGE_TYPES.XT_SETTINGS_UPDATED,
-      xt: xtState,
-    });
+    await chrome.runtime.sendMessage({ type: MESSAGE_TYPES.XT_SETTINGS_UPDATED });
   } catch {
     /* background may relay */
   }
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab?.id) {
-      await chrome.tabs.sendMessage(tab.id, {
-        type: MESSAGE_TYPES.XT_SETTINGS_UPDATED,
-        xt: xtState,
-      });
+      await chrome.tabs.sendMessage(tab.id, { type: MESSAGE_TYPES.XT_SETTINGS_UPDATED });
     }
   } catch {
     /* tab has no content script yet */
   }
+}
+
+/**
+ * Popup dies when the OS file dialog opens, so the picker lives in the Rocket.Chat tab.
+ * executeScript keeps the user gesture; sendMessage is fallback if scripting is blocked.
+ */
+function startChatWallPickInTab() {
+  const tabId = activeTabId;
+  if (!tabId) {
+    window.alert('اول صفحهٔ راکت‌چت را باز کنید.');
+    return;
+  }
+  chrome.scripting.executeScript(
+    {
+      target: { tabId },
+      func: () => {
+        const pick = globalThis.__xtPickChatWallImage;
+        if (typeof pick !== 'function') return { ok: false };
+        void pick();
+        return { ok: true };
+      },
+    },
+    (results) => {
+      if (!chrome.runtime.lastError && results?.[0]?.result?.ok) return;
+      chrome.tabs.sendMessage(tabId, { type: MESSAGE_TYPES.PICK_CHAT_WALL_IMAGE }, () => {
+        if (chrome.runtime.lastError) {
+          window.alert('افزونه روی این تب فعال نیست. صفحهٔ راکت‌چت را باز کنید و دوباره تلاش کنید.');
+        }
+      });
+    },
+  );
 }
 
 async function saveXt(patch) {
@@ -143,14 +213,22 @@ function paintThemeUi() {
   const roundAv = document.getElementById('theme-roundAvatars');
   if (roundAv) roundAv.checked = xtState.roundAvatars !== false;
 
+  document.querySelectorAll('.design-style-card').forEach((el) => {
+    el.setAttribute('aria-pressed', String(el.dataset.id === normalizeDesignStyle(xtState.designStyle)));
+  });
   document.querySelectorAll('.theme-card').forEach((el) => {
     el.setAttribute('aria-pressed', String(el.dataset.id === xtState.theme));
   });
   document.querySelectorAll('.accent-swatch').forEach((el) => {
     el.setAttribute('aria-pressed', String((el.dataset.v || '') === (xtState.accent || '')));
   });
+  const wallImageActive = isWallImageDataUrl(xtState.wallImage);
   document.querySelectorAll('#theme-wall button').forEach((el) => {
-    el.setAttribute('aria-pressed', String(el.dataset.v === xtState.wall));
+    if (wallImageActive) {
+      el.setAttribute('aria-pressed', 'false');
+    } else {
+      el.setAttribute('aria-pressed', String(el.dataset.v === xtState.wall));
+    }
   });
   document.querySelectorAll('#theme-density button').forEach((el) => {
     el.setAttribute('aria-pressed', String(el.dataset.v === xtState.density));
@@ -160,6 +238,8 @@ function paintThemeUi() {
   setRange('theme-fontSize', xtState.fontSize, 'px');
   setRange('theme-avatar', xtState.avatar, 'px');
   setRange('theme-sidebarWidth', xtState.sidebarWidth, 'px');
+
+  paintWallImageUi();
 
   const accentInput = document.getElementById('theme-accent');
   if (accentInput) accentInput.value = xtState.accent || themeColor(xtState.theme);
@@ -179,6 +259,22 @@ function applyPopupChrome() {
   html.style.setProperty('--accent', xtState.accent || themeColor(xtState.theme));
 }
 
+function paintWallImageUi() {
+  const preview = document.getElementById('theme-wall-image-preview');
+  const removeBtn = document.getElementById('theme-wall-image-remove');
+  const img = isWallImageDataUrl(xtState.wallImage) ? xtState.wallImage.trim() : '';
+  if (preview instanceof HTMLImageElement) {
+    if (img) {
+      preview.src = img;
+      preview.hidden = false;
+    } else {
+      preview.removeAttribute('src');
+      preview.hidden = true;
+    }
+  }
+  if (removeBtn instanceof HTMLButtonElement) removeBtn.hidden = !img;
+}
+
 function setRange(id, value, suffix) {
   const input = document.getElementById(id);
   const out = document.getElementById(`${id}-out`);
@@ -187,6 +283,34 @@ function setRange(id, value, suffix) {
   out.textContent = `${value}${suffix}`;
   const pct = ((Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100;
   input.style.setProperty('--fill', `${pct}%`);
+}
+
+function buildDesignStyleCards() {
+  const mount = document.getElementById('theme-design-styles');
+  if (!mount || mount.childElementCount) return;
+
+  DESIGN_STYLES.forEach((style) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'design-style-card';
+    b.dataset.id = style.id;
+    b.title = style.desc;
+
+    const preview = document.createElement('div');
+    preview.className = `design-style-preview design-style-preview--${style.id}`;
+
+    const name = document.createElement('span');
+    name.className = 'design-style-name';
+    name.textContent = style.name;
+
+    const desc = document.createElement('span');
+    desc.className = 'design-style-desc';
+    desc.textContent = style.desc;
+
+    b.append(preview, name, desc);
+    b.addEventListener('click', () => saveXt({ designStyle: style.id, enabled: true }));
+    mount.append(b);
+  });
 }
 
 function buildThemeCards() {
@@ -270,7 +394,14 @@ function bindThemeControls() {
   });
 
   document.querySelectorAll('#theme-wall button').forEach((el) => {
-    el.addEventListener('click', () => saveXt({ wall: el.dataset.v }));
+    el.addEventListener('click', () => saveXt({ wall: el.dataset.v, wallImage: '' }));
+  });
+
+  document.getElementById('theme-wall-image-pick')?.addEventListener('click', () => {
+    startChatWallPickInTab();
+  });
+  document.getElementById('theme-wall-image-remove')?.addEventListener('click', () => {
+    saveXt({ wallImage: '' });
   });
   document.querySelectorAll('#theme-density button').forEach((el) => {
     el.addEventListener('click', () => saveXt({ density: el.dataset.v }));

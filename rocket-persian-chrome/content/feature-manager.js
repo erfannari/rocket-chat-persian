@@ -1,4 +1,5 @@
-import { DOM_ATTR, MESSAGE_TYPES } from '../shared/constants.js';
+import { DOM_ATTR, MESSAGE_TYPES, XT_WALL_IMAGE_KEY } from '../shared/constants.js';
+import { loadXtFromChromeStorage } from '../shared/xt-storage.js';
 import { isExtensionContextValid } from '../shared/extension-context.js';
 import { loadSettings } from '../shared/settings.js';
 import { detectRocketChat } from './adapters/rocket-chat-selectors.js';
@@ -23,6 +24,8 @@ import {
 import { processPinnedMessageLayoutScope } from './features/pinned-messages.js';
 import { disableEscapeToHome, enableEscapeToHome } from './features/escape-to-home.js';
 import { disableClock24h, enableClock24h, processClock24hScope } from './features/clock-24h.js';
+import { processMessageMetaLayoutScope } from './features/message-meta-layout.js';
+import { pickChatWallImage } from './features/chat-wall.js';
 import { startChatObserver, stopChatObserver } from './observer.js';
 
 /** @type {import('../shared/settings.js').FeatureSettings | null} */
@@ -69,16 +72,21 @@ function listenForUpdates() {
           sendResponse({ ok: false });
           return;
         }
-        xtThemeActive = message.xt?.enabled !== false;
+        const xtNotify = await loadXtFromChromeStorage().catch(() => message.xt || {});
+        xtThemeActive = xtNotify.enabled !== false;
         if (xtThemeActive) {
           disableMidnightMessenger();
-          await applyXtThemePatch(message.xt);
+          await applyXtThemePatch(xtNotify);
         } else {
           disableXtTheme();
           enableMidnightMessenger();
         }
         sendResponse({ ok: true });
       })();
+      return true;
+    }
+    if (message?.type === MESSAGE_TYPES.PICK_CHAT_WALL_IMAGE) {
+      void pickChatWallImage().then((result) => sendResponse(result));
       return true;
     }
     if (message?.type === MESSAGE_TYPES.PING) {
@@ -96,10 +104,10 @@ function listenForUpdates() {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (!isExtensionContextValid()) return;
     if (area !== 'local') return;
-    if (changes.xt) {
+    if (changes.xt || changes[XT_WALL_IMAGE_KEY]) {
       loadSettings().then(async (settings) => {
         if (!settings.extensionEnabled) return;
-        const xt = changes.xt.newValue;
+        const xt = await loadXtFromChromeStorage();
         if (xt && xt.enabled !== false) {
           xtThemeActive = true;
           disableMidnightMessenger();
@@ -212,6 +220,7 @@ function onDomUpdate() {
     processJalaliScope();
   }
   processClock24hScope();
+  processMessageMetaLayoutScope();
   if (currentSettings?.rtlLayout) {
     processRtlLayoutScope();
   }

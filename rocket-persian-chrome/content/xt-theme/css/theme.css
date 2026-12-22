@@ -263,6 +263,10 @@ html[data-xt-wall="gradient"] {
   --xt-wall-pos: center;
   --xt-wall-repeat: no-repeat;
 }
+html[data-xt-theme][data-xt-wall-custom="on"] .messages-box {
+  background-image: none !important;
+}
+
 html[data-xt-wall="bubbles"] {
   /* a few small circles on a large tile — sparse, no lattice */
   --xt-wall-image:
@@ -877,17 +881,91 @@ html[data-xt-theme] section.messages-container--main {
   background-color: var(--xt-wall) !important;
   color: var(--xt-text);
 }
-/* solid list skins sit on top of the wallpaper — punch through when a pattern is on */
-html[data-xt-theme]:is([data-xt-wall="dots"], [data-xt-wall="gradient"], [data-xt-wall="bubbles"]) {
+/* solid list skins sit on top of the wallpaper — punch through when a pattern or image is on */
+html[data-xt-theme]:is(
+    [data-xt-wall="dots"],
+    [data-xt-wall="gradient"],
+    [data-xt-wall="bubbles"],
+    [data-xt-wall-custom="on"]
+  ) {
   --rcx-color-surface-room: transparent;
 }
-html[data-xt-theme]:is([data-xt-wall="dots"], [data-xt-wall="gradient"], [data-xt-wall="bubbles"]) .messages-container,
-html[data-xt-theme]:is([data-xt-wall="dots"], [data-xt-wall="gradient"], [data-xt-wall="bubbles"]) .messages-container-wrapper,
-html[data-xt-theme]:is([data-xt-wall="dots"], [data-xt-wall="gradient"], [data-xt-wall="bubbles"]) .messages-container-main,
-html[data-xt-theme]:is([data-xt-wall="dots"], [data-xt-wall="gradient"], [data-xt-wall="bubbles"]) .rcx-room-body__scroll,
-html[data-xt-theme]:is([data-xt-wall="dots"], [data-xt-wall="gradient"], [data-xt-wall="bubbles"]) [data-overlayscrollbars],
-html[data-xt-theme]:is([data-xt-wall="dots"], [data-xt-wall="gradient"], [data-xt-wall="bubbles"]) [data-overlayscrollbars-viewport] {
+html[data-xt-theme]:is(
+    [data-xt-wall="dots"],
+    [data-xt-wall="gradient"],
+    [data-xt-wall="bubbles"],
+    [data-xt-wall-custom="on"]
+  )
+  .messages-container,
+html[data-xt-theme]:is(
+    [data-xt-wall="dots"],
+    [data-xt-wall="gradient"],
+    [data-xt-wall="bubbles"],
+    [data-xt-wall-custom="on"]
+  )
+  .messages-container-wrapper,
+html[data-xt-theme]:is(
+    [data-xt-wall="dots"],
+    [data-xt-wall="gradient"],
+    [data-xt-wall="bubbles"],
+    [data-xt-wall-custom="on"]
+  )
+  .messages-container-main,
+html[data-xt-theme]:is(
+    [data-xt-wall="dots"],
+    [data-xt-wall="gradient"],
+    [data-xt-wall="bubbles"],
+    [data-xt-wall-custom="on"]
+  )
+  .rcx-room-body__scroll,
+html[data-xt-theme]:is(
+    [data-xt-wall="dots"],
+    [data-xt-wall="gradient"],
+    [data-xt-wall="bubbles"],
+    [data-xt-wall-custom="on"]
+  )
+  [data-overlayscrollbars],
+html[data-xt-theme]:is(
+    [data-xt-wall="dots"],
+    [data-xt-wall="gradient"],
+    [data-xt-wall="bubbles"],
+    [data-xt-wall-custom="on"]
+  )
+  [data-overlayscrollbars-viewport] {
   background-color: transparent !important;
+}
+
+/* Photo wallpaper lives only in the message list — do not restyle header/composer */
+html[data-xt-theme][data-xt-wall-custom="on"] .messages-box,
+html[data-xt-theme][data-xt-wall-custom="on"] .rcx-room-body__scroll,
+html[data-xt-theme][data-xt-wall-custom="on"] [data-overlayscrollbars-viewport] {
+  background-color: transparent !important;
+  background-image: none !important;
+  isolation: isolate;
+}
+html[data-xt-theme][data-xt-wall-custom="on"] .messages-box,
+html[data-xt-theme][data-xt-wall-custom="on"] .rcx-room-body__scroll {
+  position: relative;
+}
+#rp-xt-chat-wall {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+#rp-xt-chat-wall img,
+#rp-xt-chat-wall canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 /* ---------------------------- D. bubbles -------------------------------- */
@@ -1010,7 +1088,7 @@ html[data-xt-bubbles="on"] .rcx-message-system + .rcx-message {
   margin-top: 2px !important;
 }
 
-/* Native RC stack: header row (name + time) then body. Do not let RTL wrap them. */
+/* Header row: sender name only. Time + ticks are cloned into the footer. */
 html[data-xt-bubbles="on"] .rcx-message-header,
 html[data-xt-bubbles="on"] .rcx-message-header__wrapper {
   display: flex !important;
@@ -1019,9 +1097,9 @@ html[data-xt-bubbles="on"] .rcx-message-header__wrapper {
   align-items: baseline !important;
   justify-content: flex-start !important;
   direction: ltr !important;
-  gap: 6px;
-  padding: 0 0 2px !important;
-  margin: 0 !important;
+  gap: 4px 6px;
+  padding: 0 !important;
+  margin: 0 0 2px !important;
   min-height: 0 !important;
   min-width: 0;
   background: transparent !important;
@@ -1030,17 +1108,24 @@ html[data-xt-bubbles="on"] .rcx-message-header__wrapper {
   width: 100%;
   max-width: 100%;
 }
+html[data-xt-bubbles="on"] .rcx-message-header:has(.rcx-message-header__name-container) {
+  margin-bottom: 0 !important;
+}
 html[data-xt-bubbles="on"] .rcx-message-header__name-container {
   display: inline !important;
   flex: 0 1 auto !important;
   width: auto !important;
   max-width: none !important;
+  min-width: 0;
+  padding-inline-end: 0;
   font-size: 12.5px !important;
   font-weight: 600 !important;
   line-height: 1.2 !important;
   color: var(--xt-name) !important;
   letter-spacing: -0.005em;
   white-space: nowrap;
+  overflow: visible;
+  text-overflow: unset;
 }
 html[data-xt-bubbles="on"] .rcx-message-header__name {
   color: inherit !important;
@@ -1136,35 +1221,104 @@ html[data-xt-theme] .rcx-tag.rcx-tag--large.rcx-tag--clickable .rcx-icon {
   background-color: transparent !important;
 }
 
-html[data-xt-bubbles="on"] .rcx-message-header__time {
+/* Footer: clock only, bottom-right, real height */
+html[data-xt-theme][data-xt-bubbles="on"] .rp-xt-bubble-meta {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  align-self: stretch;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 4px 0 0;
+  padding: 2px 0 0;
+  min-height: 16px;
+  line-height: 1;
+  position: relative;
+  z-index: 1;
+  direction: ltr;
+}
+html[data-xt-theme][data-xt-bubbles="on"] .rp-xt-bubble-meta .rcx-message-header__time {
   position: static !important;
   inset: auto !important;
-  display: inline !important;
+  display: inline-flex !important;
+  align-items: center !important;
   flex: 0 0 auto !important;
-  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
   font-size: 11px !important;
-  line-height: 1.25 !important;
+  line-height: 1.2 !important;
   color: var(--xt-time) !important;
-  opacity: 1 !important;
-  letter-spacing: 0.01em;
+  opacity: 0.92 !important;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-html[data-xt-bubbles="on"] .rcx-message[data-own="true"] .rcx-message-header__time {
+html[data-xt-theme][data-xt-bubbles="on"] .rcx-message[data-own="true"] .rp-xt-bubble-meta .rcx-message-header__time {
   color: var(--xt-time-own) !important;
 }
-html[data-xt-bubbles="on"] .rcx-message-status-indicator {
+
+/* Seen ticks: compact slot at header end / top-right — do not eat the name */
+html[data-xt-theme][data-xt-bubbles="on"] .rcx-message-header .rcx-message-status-indicator,
+html[data-xt-theme][data-xt-bubbles="on"] .rcx-message-header .rp-xt-seen-ticks {
   position: static !important;
   inset: auto !important;
-  color: var(--xt-muted) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  min-width: 18px !important;
+  max-width: 18px !important;
+  height: 18px !important;
+  margin: 0 0 0 4px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none;
 }
-html[data-xt-bubbles="on"] .rcx-message[data-own="true"] .rcx-message-status-indicator {
-  color: var(--xt-time-own) !important;
+html[data-xt-theme][data-xt-bubbles="on"]
+  .rcx-message-container:not(.rcx-message-container--left)
+  > .rp-xt-seen-ticks,
+html[data-xt-theme][data-xt-bubbles="on"]
+  .rcx-message-body
+  .rp-xt-seen-ticks {
+  position: absolute !important;
+  top: 6px !important;
+  right: 6px !important;
+  left: auto !important;
+  bottom: auto !important;
+  inset: 6px 6px auto auto !important;
+  display: inline-flex !important;
+  width: 18px !important;
+  min-width: 18px !important;
+  max-width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  z-index: 3;
+  pointer-events: none;
 }
-html[data-xt-bubbles="on"] .rcx-message-status-indicator .rcx-icon {
+html[data-xt-theme][data-xt-bubbles="on"] .rp-xt-seen-ticks .rcx-icon,
+html[data-xt-theme][data-xt-bubbles="on"] .rcx-message-header .rcx-message-status-indicator .rcx-icon,
+html[data-xt-theme][data-xt-bubbles="on"] .rp-xt-seen-ticks .rcx-icon--name-check,
+html[data-xt-theme][data-xt-bubbles="on"] .rp-xt-seen-ticks .rcx-icon--name-check-double {
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
   font-size: 14px !important;
+  line-height: 18px !important;
+  width: 14px !important;
+  height: 14px !important;
 }
 html[data-xt-bubbles="on"] .rcx-message-status-private-indicator {
+  display: none !important;
+}
+
+/* Hide only the original clock in the header (footer shows the clone) */
+html[data-xt-theme][data-xt-bubbles="on"] .rp-xt-meta-src,
+html[data-xt-theme][data-xt-bubbles="on"] .rcx-message-header .rcx-message-header__time {
   display: none !important;
 }
 
